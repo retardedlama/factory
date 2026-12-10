@@ -2,7 +2,7 @@ const W=16,H=12,S=36,cv=document.getElementById('c'),g=cv.getContext('2d');
 cv.width=W*S;cv.height=H*S;
 const DIRS=[[1,0],[0,1],[-1,0],[0,-1]],ARW=['→','↓','←','↑'];
 const TOOLS={belt:{n:'Belt',c:5},miner:{n:'Miner',c:25},smelter:{n:'Smelter',c:60},seller:{n:'Seller',c:40},remove:{n:'Remove',c:0}};
-let money=60,tool='belt',dir=0,tick=0;
+let money=100,tool='belt',dir=0,tick=0;
 const ore=new Set();for(let i=0;i<22;i++)ore.add(((Math.random()*W)|0)+','+((Math.random()*H)|0));
 const grid={};const key=(x,y)=>x+','+y;
 const bar=document.getElementById('bar');
