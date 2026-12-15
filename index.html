@@ -64,6 +64,7 @@ input:focus,select:focus{outline:none;border-color:var(--base)}
    To connect different phones, paste your Firebase Realtime Database URL here, e.g.
    'https://my-quests-default-rtdb.asia-southeast1.firebasedatabase.app'
    Leave it empty to try the app on one device only (demo mode). */
+const VERSION = '3';   // bump this every time the file changes
 const DB_URL = 'https://quests-d063d-default-rtdb.asia-southeast1.firebasedatabase.app';
 /* ============================================ */
 
@@ -215,7 +216,7 @@ async function retry(id){ await db.patch(`quests/${me}/${id}`, {status:'open', d
 /* ---------- views ---------- */
 const tag = s => `<span class="tag t-${s}">${{open:'To do', submitted:'Waiting', accepted:'Accepted', declined:'Declined'}[s]}</span>`;
 function tabsBar(list){ return `<div class="tabs">${list.map(([k, l, n]) => `<button class="${tab === k ? 'on' : ''}" onclick="tab='${k}';draw()">${l}${n ? `<span class="count">${n}</span>` : ''}</button>`).join('')}</div>`; }
-function header(){ return `<div class="top"><div><h1>${esc(acct.name)}</h1><div class="muted">${acct.role === 'parent' ? 'Parent' : 'Child'} · token <b>${me}</b></div></div><button class="link" onclick="signOut()">Sign out</button></div>`; }
+function header(){ return `<div class="top"><div><h1>${esc(acct.name)}</h1><div class="muted">${acct.role === 'parent' ? 'Parent' : 'Child'} · token <b>${me}</b></div></div><div class="row" style="gap:14px"><button class="link" onclick="update()">${newVersion ? '<b>Update now</b>' : 'Update'}</button><button class="link" onclick="signOut()">Sign out</button></div></div>`; }
 
 function startView(){
   return `<div class="center">
@@ -283,6 +284,18 @@ function draw(){
   $('app').innerHTML = !ready ? '<p class="muted">Loading…</p>' : !acct ? startView()
     : (offline ? '<div class="note" style="margin:0 0 12px">Can\'t reach the database. Check your internet.</div>' : '') + (acct.role === 'parent' ? parentView() : childView());
 }
+/* update: reload the newest version from the site; your login is kept on this device */
+let newVersion = false;
+function update(){ const u = location.href.split(/[?#]/)[0]; location.replace(u + '?v=' + Date.now()); }
+async function checkVersion(){
+  try {
+    const t = await (await fetch(location.href.split(/[?#]/)[0] + '?check=' + Date.now(), {cache:'no-store'})).text();
+    const v = (t.match(/const VERSION = '([^']+)'/) || [])[1];
+    if (v && v !== VERSION && !newVersion) { newVersion = true; draw(); toast('New version ready. Tap Update now.'); }
+  } catch(e) {}
+}
+if (location.search.includes('v=')) history.replaceState(null, '', location.href.split('?')[0]);
+setTimeout(checkVersion, 3000); setInterval(checkVersion, 60000);
 load();
 setInterval(() => { if (me && !document.hidden) { draw.auto = true; load().finally(() => draw.auto = false); } }, 5000);
 </script></body></html>
