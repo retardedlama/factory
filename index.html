@@ -1,26 +1,277 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Tiny Factory</title>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quests</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quests">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
 <style>
-  body{margin:0;background:#1b1d23;color:#eee;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;user-select:none}
-  h1{margin:10px 0 4px;font-size:22px}
-  #hud{margin:4px;font-size:16px}
-  #bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px}
-  button{background:#2c303a;color:#eee;border:2px solid #444;border-radius:8px;padding:8px 10px;font-size:14px}
-  button.sel{border-color:#ffcc33}
-  canvas{background:#262a33;border-radius:8px;touch-action:none;max-width:100vw}
-  p{font-size:13px;color:#aaa;max-width:560px;text-align:center;padding:0 8px}
-</style>
-</head>
-<body>
-<h1>🏭 Tiny Factory</h1>
-<div id="hud"></div>
-<div id="bar"></div>
-<canvas id="c"></canvas>
-<p>Place a <b>Miner</b> on ore, run <b>Belts</b> into a <b>Smelter</b>, then belts to the <b>Seller</b>. Ore sells for $1, plates for $5. Press R or the ↻ button to rotate. Use Remove to delete.</p>
-<script src="game.js"></script>
-</body>
-</html>
+*{box-sizing:border-box}
+:root{--base:#000}
+body{margin:0;background:#fff;color:#000;font:16px/1.5 system-ui,-apple-system,Arial,sans-serif}
+.wrap{max-width:460px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 48px}
+h1{font-size:24px;margin:0}
+h2{font-size:16px;margin:0 0 10px}
+p{margin:0}
+.muted{color:#555;font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.tabs{display:flex;border:1px solid #000;border-radius:8px;overflow:hidden;margin-bottom:16px}
+.tabs button{flex:1;font:inherit;font-weight:600;font-size:15px;height:44px;border:none;border-left:1px solid #000;background:#fff;color:#555;cursor:pointer}
+.tabs button:first-child{border-left:none}
+.tabs button.on{background:var(--base);color:#fff}
+.tabs button.on .count{background:#fff;color:#000}
+.count{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:#000;color:#fff;font-size:12px;line-height:20px}
+.box{border:1px solid #000;border-radius:8px;padding:16px;margin-bottom:14px}
+.money{font-size:36px;font-weight:700;line-height:1.1}
+.token{font:700 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em}
+input,select{font:inherit;height:44px;padding:0 12px;border:1px solid #000;border-radius:6px;background:#fff;width:100%;min-width:0}
+input:focus,select:focus{outline:none;border-color:var(--base)}
+.btn{font:inherit;font-weight:600;height:44px;padding:0 16px;border:none;border-radius:6px;background:var(--base);color:#fff;cursor:pointer;white-space:nowrap}
+.btn:disabled{opacity:.3;cursor:default}
+.btn.line{background:#fff;color:var(--base);border:1.5px solid var(--base)}
+.btn.green{background:var(--base)}.btn.red{background:#fff;color:var(--base);border:1.5px solid var(--base)}
+.btn.full{width:100%;margin-top:10px}
+.link{font:inherit;font-size:14px;background:none;border:none;color:var(--base);text-decoration:underline;cursor:pointer;padding:0}
+.row{display:flex;gap:8px;align-items:center}
+.item{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #000}
+.box h2+.item,.box .item:first-child{border-top:none}
+.item .grow{flex:1;min-width:0}
+.x{background:none;border:none;font-size:16px;color:#000;cursor:pointer;padding:4px 6px}
+.check{width:24px;height:24px;accent-color:#000;flex:none;margin:0}
+.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:12px;white-space:nowrap}
+.t-open,.t-submitted,.t-accepted,.t-declined{background:#fff;color:#000;border:1px solid #000}
+.t-accepted{background:#000;color:#fff}
+.empty{color:#555;font-size:15px}
+.center{min-height:80vh;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.center .btn{height:56px;font-size:17px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:6px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal .box{background:#fff;width:100%;max-width:380px;margin:0}
+.modal p{margin-bottom:12px}
+.note{background:#fff;border:1px solid #000;border-radius:6px;padding:10px 12px;font-size:13px;color:#555;margin-top:20px}
+</style></head><body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
+<div id="modal"></div>
+<script>
+/* ================= SETTINGS =================
+   To connect different phones, paste your Firebase Realtime Database URL here, e.g.
+   'https://my-quests-default-rtdb.asia-southeast1.firebasedatabase.app'
+   Leave it empty to try the app on one device only (demo mode). */
+const DB_URL = 'https://quests-d063d-default-rtdb.asia-southeast1.firebasedatabase.app';
+/* ============================================ */
+
+const $ = id => document.getElementById(id);
+['quests-demo-db','quests-me','quests-seen'].forEach(k => localStorage.removeItem(k));   // wipe old test data
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => 'S$' + Number(n || 0).toFixed(2);
+const newToken = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2600); }
+
+/* in-page popup (browser pop-ups are blocked in some apps) */
+function ask(text, {okText = 'OK', input = null, danger = false} = {}){
+  return new Promise(res => {
+    const m = $('modal');
+    m.innerHTML = `<div class="modal"><div class="box"><p>${text}</p>
+      ${input !== null ? `<input id="askv" type="number" inputmode="decimal" value="${esc(input)}" style="margin-bottom:12px">` : ''}
+      <div class="row"><button class="btn line" style="flex:1" id="askno">Cancel</button><button class="btn ${danger ? 'red' : ''}" style="flex:1" id="askok">${okText}</button></div></div></div>`;
+    const close = v => { m.innerHTML = ''; res(v); };
+    $('askno').onclick = () => close(null);
+    $('askok').onclick = () => close(input !== null ? $('askv').value : true);
+    $('askv')?.focus();
+  });
+}
+
+/* ---------- database (Firebase REST, or local demo) ---------- */
+const fake = () => JSON.parse(localStorage.getItem('qv2-demo-db') || '{}');
+const walk = (o, p) => p.split('/').reduce((a, k) => a == null ? null : a[k], o) ?? null;
+function setIn(o, p, v){ const ks = p.split('/'), last = ks.pop(); let a = o; for (const k of ks) a = a[k] ??= {}; if (v === null) delete a[last]; else a[last] = v; }
+const db = {
+  async get(p){ if (DB_URL) { const r = await fetch(`${DB_URL}/${p}.json`, {cache:'no-store'}); if (!r.ok) throw Error(r.status); return r.json(); } return walk(fake(), p); },
+  async put(p, v){ if (DB_URL) { const r = await fetch(`${DB_URL}/${p}.json`, {method:'PUT', body:JSON.stringify(v)}); if (!r.ok) throw Error(r.status); return; } const f = fake(); setIn(f, p, v); localStorage.setItem('qv2-demo-db', JSON.stringify(f)); },
+  async patch(p, v){ if (DB_URL) { const r = await fetch(`${DB_URL}/${p}.json`, {method:'PATCH', body:JSON.stringify(v)}); if (!r.ok) throw Error(r.status); return; } const f = fake(); setIn(f, p, {...(walk(f, p) || {}), ...v}); localStorage.setItem('qv2-demo-db', JSON.stringify(f)); },
+};
+
+/* ---------- state ---------- */
+let me = localStorage.getItem('qv2-me');           // my token
+let acct = null, other = null, quests = {}, ready = false, offline = false;
+let tab = 'quests', draft = null;   // draft = {t, c} while the parent is writing a quest
+const WAIT = 3 * 60 * 60 * 1000;     // one quest every 3 hours
+const seen = JSON.parse(localStorage.getItem('qv2-seen') || '{}');
+const childToken = () => acct?.role === 'child' ? me : acct?.linked;
+const qList = () => Object.entries(quests || {}).map(([id, q]) => ({id, ...q})).sort((a, b) => b.at - a.at);
+
+async function load(){
+  try {
+    if (!me) { acct = null; ready = true; return draw(); }
+    acct = await db.get('accounts/' + me);
+    if (!acct) { localStorage.removeItem('qv2-me'); me = null; ready = true; return draw(); }
+    other = acct.linked ? await db.get('accounts/' + acct.linked) : null;
+    quests = childToken() ? (await db.get('quests/' + childToken())) || {} : {};
+    offline = false; notify();
+  } catch(e) { offline = true; }
+  ready = true; draw();
+}
+function notify(){
+  for (const q of qList()) {
+    const key = q.id + q.status;
+    if (seen[key]) continue;
+    if (acct.role === 'child' && q.status === 'accepted') toast(`Quest accepted! +${q.c} credits`);
+    if (acct.role === 'child' && q.status === 'declined') toast(`Quest declined: ${q.t}`);
+    if (acct.role === 'child' && q.status === 'open' && !seen[q.id + 'new']) { toast('New quest from ' + (other?.name || 'your parent')); seen[q.id + 'new'] = 1; }
+    if (acct.role === 'parent' && q.status === 'submitted') toast(`${other?.name || 'Your child'} finished: ${q.t}`);
+    seen[key] = 1;
+  }
+  localStorage.setItem('qv2-seen', JSON.stringify(seen));
+}
+
+/* ---------- account ---------- */
+async function create(role){
+  const name = ($('name').value || '').trim(); if (!name) return toast('Type your name first');
+  let t; do { t = newToken(); } while (await db.get('accounts/' + t));
+  await db.put('accounts/' + t, {role, name, credits:0, linked:null, at:Date.now()});
+  me = t; localStorage.setItem('qv2-me', t); tab = 'quests'; load();
+}
+async function signIn(){
+  const t = ($('signin').value || '').trim().toUpperCase(); if (!t) return;
+  if (!(await db.get('accounts/' + t))) return toast('No account with that token');
+  me = t; localStorage.setItem('qv2-me', t); tab = 'quests'; load();
+}
+async function signOut(){ if (!(await ask(`Sign out? Write down your token first so you can sign back in:<br><span class="token">${me}</span>`, {okText:'Sign out'}))) return; localStorage.removeItem('qv2-me'); me = null; acct = null; draw(); }
+
+/* ---------- parent actions ---------- */
+async function addChild(){
+  const t = ($('ct').value || '').trim().toUpperCase(); if (!t) return;
+  const c = await db.get('accounts/' + t);
+  if (!c) return toast('No account with that token');
+  if (c.role !== 'child') return toast('That token is not a child account');
+  if (c.linked && c.linked !== me) return toast('That child already has a parent');
+  await db.patch('accounts/' + t, {linked:me}); await db.patch('accounts/' + me, {linked:t});
+  toast('Added ' + c.name); load();
+}
+async function removeChild(){
+  if (!(await ask(`Remove ${esc(other.name)}? Their wallet stays with them.`, {okText:'Remove', danger:true}))) return;
+  await db.patch('accounts/' + acct.linked, {linked:null}); await db.patch('accounts/' + me, {linked:null}); load();
+}
+const waitLeft = () => Math.max(0, (acct.lastSent || 0) + WAIT - Date.now());
+const canSend = () => waitLeft() === 0 || (acct.free || 0) > 0;
+function fmtWait(ms){ const m = Math.ceil(ms / 60000), h = Math.floor(m / 60); return h ? `${h}h ${m % 60}m` : `${m}m`; }
+const D = {
+  open(){ if (!canSend()) return; draft = {t:'', c:1}; draw(); $('dq')?.focus(); },
+  cancel(){ draft = null; draw(); },
+  async send(){
+    if (!draft || !draft.t.trim()) return toast('Write the quest first');
+    if (!canSend()) return toast('You can send another quest in ' + fmtWait(waitLeft()));
+    const usedFree = waitLeft() > 0;   // cooldown still running, so use a free quest
+    await db.patch('quests/' + acct.linked, {[newId()]: {t:draft.t.trim(), c:draft.c, status:'open', done:false, at:Date.now()}});
+    await db.patch('accounts/' + me, usedFree ? {free:(acct.free || 1) - 1} : {lastSent:Date.now()});
+    draft = null; toast('Quest sent to ' + other.name); load();
+  },
+};
+async function takeBack(id){
+  const q = quests[id]; if (!q || q.status !== 'open') return;
+  if (!(await ask(`Take back "${esc(q.t)}"? ${esc(other.name)} won't see it anymore, and you get 1 free quest to send.`, {okText:'Take back'}))) return;
+  await db.put(`quests/${acct.linked}/${id}`, null);
+  await db.patch('accounts/' + me, {free:(acct.free || 0) + 1});
+  toast('Taken back. You have a free quest.'); load();
+}
+async function review(id, ok){
+  const q = quests[id]; if (!q || q.status !== 'submitted') return;
+  await db.patch(`quests/${acct.linked}/${id}`, {status: ok ? 'accepted' : 'declined', decided:Date.now()});
+  if (ok) { const c = await db.get('accounts/' + acct.linked); await db.patch('accounts/' + acct.linked, {credits:(c.credits || 0) + q.c}); }
+  toast(ok ? `Accepted. ${other.name} gets +${q.c}` : 'Declined'); load();
+}
+async function payOut(){
+  const a = parseFloat(await ask(`How much cash did you give ${esc(other.name)}? They have ${money(other.credits)}.`, {okText:'Take out', input:other.credits || ''})); if (!(a > 0)) return;
+  await db.patch('accounts/' + acct.linked, {credits:Math.max(0, (other.credits || 0) - a)}); toast(`Took ${money(a)} out of ${other.name}'s wallet`); load();
+}
+
+/* ---------- child actions ---------- */
+async function tick(id, v){ quests[id].done = v; draw(); await db.patch(`quests/${me}/${id}`, {done:v}); }
+async function submit(){
+  const ids = qList().filter(q => q.status === 'open' && q.done).map(q => q.id); if (!ids.length) return;
+  for (const id of ids) await db.patch(`quests/${me}/${id}`, {status:'submitted', sent:Date.now()});
+  toast(`Sent ${ids.length} to ${other?.name || 'your parent'} to check`); load();
+}
+async function retry(id){ await db.patch(`quests/${me}/${id}`, {status:'open', done:false}); load(); }
+
+/* ---------- views ---------- */
+const tag = s => `<span class="tag t-${s}">${{open:'To do', submitted:'Waiting', accepted:'Accepted', declined:'Declined'}[s]}</span>`;
+function tabsBar(list){ return `<div class="tabs">${list.map(([k, l, n]) => `<button class="${tab === k ? 'on' : ''}" onclick="tab='${k}';draw()">${l}${n ? `<span class="count">${n}</span>` : ''}</button>`).join('')}</div>`; }
+function header(){ return `<div class="top"><div><h1>${esc(acct.name)}</h1><div class="muted">${acct.role === 'parent' ? 'Parent' : 'Child'} · token <b>${me}</b></div></div><button class="link" onclick="signOut()">Sign out</button></div>`; }
+
+function startView(){
+  return `<div class="center">
+    <h1>Quests</h1><p class="muted">Make an account. You'll get a token to share.</p>
+    <input id="name" placeholder="Your name" maxlength="20">
+    <button class="btn" onclick="create('parent')">I'm a parent</button>
+    <button class="btn line" onclick="create('child')">I'm a child</button>
+    <p class="muted" style="margin-top:20px">Already have a token?</p>
+    <div class="row"><input id="signin" placeholder="Token" maxlength="6" style="text-transform:uppercase"><button class="btn line" onclick="signIn()">Sign in</button></div>
+    ${DB_URL ? '' : '<div class="note">Demo mode: this only works on this device. Add a database URL in the file to connect phones.</div>'}
+  </div>`;
+}
+
+function parentView(){
+  const all = qList(), toReview = all.filter(q => q.status === 'submitted');
+  let body = '';
+  if (tab === 'quests') {
+    if (!other) body = `<div class="box"><p class="empty">Add your child first. Ask them for their token, then go to the Child tab.</p></div>`;
+    else {
+      const left = waitLeft(), free = acct.free || 0, ok = canSend();
+      body = `<div class="box"><h2>New quest for ${esc(other.name)}</h2>
+      ${draft ? `<input id="dq" value="${esc(draft.t)}" placeholder="Write the quest" maxlength="80" oninput="draft.t=this.value" onkeydown="if(event.key==='Enter')D.send()">
+        <div class="row" style="margin-top:8px"><select onchange="draft.c=+this.value" aria-label="Credits">${[1,2,3,4,5,6,7,8,9,10].map(c => `<option value="${c}" ${c === draft.c ? 'selected' : ''}>+${c} credit${c > 1 ? 's' : ''} (${money(c)})</option>`).join('')}</select>
+        <button class="btn line" onclick="D.cancel()">Cancel</button></div>
+        <button class="btn full" onclick="D.send()">Send to ${esc(other.name)}</button>`
+      : `<button class="btn full" style="margin-top:0" onclick="D.open()" ${ok ? '' : 'disabled'}>+ Add quest</button>`}
+      <p class="muted" style="margin-top:10px">${left && !free ? `Next quest in ${fmtWait(left)}. You can send one quest every 3 hours.`
+        : free ? `You have ${free} free quest${free > 1 ? 's' : ''} from taking one back.` : 'You can send one quest every 3 hours.'}</p></div>
+      <div class="box"><h2>Sent quests</h2>
+      ${all.length ? all.slice(0, 25).map(q => `<div class="item"><div class="grow">${esc(q.t)}<div class="muted">+${q.c} credit${q.c > 1 ? 's' : ''}</div></div>${q.status === 'open' ? `<button class="link" onclick="takeBack('${q.id}')">Take back</button>` : ''}${tag(q.status)}</div>`).join('') : '<p class="empty">Nothing sent yet.</p>'}</div>`;
+    }
+  }
+  if (tab === 'review') body = `<div class="box"><h2>Finished quests to check</h2>
+    ${toReview.length ? toReview.map(q => `<div class="item"><div class="grow"><b>${esc(q.t)}</b><div class="muted">${esc(other?.name)} · +${q.c} credit${q.c > 1 ? 's' : ''}</div></div>
+      <button class="btn red" onclick="review('${q.id}',false)">Decline</button><button class="btn green" onclick="review('${q.id}',true)">Accept</button></div>`).join('')
+    : '<p class="empty">Nothing to check right now.</p>'}</div>`;
+  if (tab === 'child') body = other ? `<div class="box"><h2>${esc(other.name)}'s wallet</h2><div class="money">${money(other.credits)}</div><p class="muted">${other.credits || 0} credits</p>
+      <button class="btn line full" onclick="payOut()" ${other.credits ? '' : 'disabled'}>I paid them cash</button></div>
+      <div class="box"><h2>Child</h2><div class="item"><div class="grow"><b>${esc(other.name)}</b><div class="muted">Token ${acct.linked}</div></div><button class="link" onclick="removeChild()">Remove</button></div></div>`
+    : `<div class="box"><h2>Add your child</h2><p class="muted" style="margin-bottom:10px">Your child makes their own account and tells you their token.</p>
+      <div class="row"><input id="ct" placeholder="Child's token" maxlength="6" style="text-transform:uppercase"><button class="btn" onclick="addChild()">Add</button></div></div>`;
+  return header() + tabsBar([['quests', 'Quests'], ['review', 'Review', toReview.length], ['child', 'Child']]) + body;
+}
+
+function childView(){
+  const all = qList(), open = all.filter(q => q.status === 'open'), waiting = all.filter(q => q.status === 'submitted');
+  const results = all.filter(q => q.status === 'accepted' || q.status === 'declined').sort((a, b) => (b.decided || 0) - (a.decided || 0));
+  let body = '';
+  if (!acct.linked) body = `<div class="box"><h2>Give your parent this token</h2><div class="token">${me}</div><p class="muted" style="margin-top:6px">When they add it, your quests show up here.</p></div>`;
+  else if (tab === 'quests') body = `<div class="box"><h2>To do</h2>
+      ${open.length ? open.map(q => `<label class="item"><input type="checkbox" class="check" ${q.done ? 'checked' : ''} onchange="tick('${q.id}',this.checked)"><span class="grow">${esc(q.t)}</span><span class="muted">+${q.c}</span></label>`).join('')
+        + `<button class="btn green full" onclick="submit()" ${open.some(q => q.done) ? '' : 'disabled'}>Submit ticked quests</button>` : '<p class="empty">No quests right now.</p>'}</div>
+    ${waiting.length ? `<div class="box"><h2>Waiting for ${esc(other?.name || 'parent')}</h2>${waiting.map(q => `<div class="item"><span class="grow">${esc(q.t)}</span>${tag('submitted')}</div>`).join('')}</div>` : ''}
+    ${results.length ? `<div class="box"><h2>Results</h2>${results.slice(0, 10).map(q => `<div class="item"><div class="grow">${esc(q.t)}<div class="muted">${q.status === 'accepted' ? `Quest accepted · +${q.c} credit${q.c > 1 ? "s" : ""}` : 'Quest declined'}</div></div>
+      ${q.status === 'declined' ? `<button class="link" onclick="retry('${q.id}')">Try again</button>` : ''}${tag(q.status)}</div>`).join('')}</div>` : ''}`;
+  else body = `<div class="box"><h2>My wallet</h2><div class="money">${money(acct.credits)}</div><p class="muted">${acct.credits || 0} credits · 1 credit = S$1</p></div>
+    <div class="box"><h2>Earned</h2>${results.filter(q => q.status === 'accepted').slice(0, 20).map(q => `<div class="item"><span class="grow">${esc(q.t)}</span><b>+${q.c}</b></div>`).join('') || '<p class="empty">Nothing yet.</p>'}</div>`;
+  return header() + (acct.linked ? tabsBar([['quests', 'Quests', open.length], ['wallet', 'Wallet']]) : '') + body;
+}
+
+function draw(){
+  const a = document.activeElement;
+  if (a && a.tagName === 'INPUT' && a.id && a.type !== 'checkbox' && draw.auto) return; // don't wipe typing during auto refresh
+  $('app').innerHTML = !ready ? '<p class="muted">Loading…</p>' : !acct ? startView()
+    : (offline ? '<div class="note" style="margin:0 0 12px">Can\'t reach the database. Check your internet.</div>' : '') + (acct.role === 'parent' ? parentView() : childView());
+}
+load();
+setInterval(() => { if (me && !document.hidden) { draw.auto = true; load().finally(() => draw.auto = false); } }, 5000);
+</script></body></html>

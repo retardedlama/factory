@@ -1,5 +1,5 @@
-# Tiny Factory
+# Quests
 
-A small 2D factory game in the browser. Mine ore, belt it to smelters, sell plates.
+Daily quests for parents and kids. Parents send quests, kids tick them off, parents accept or decline, and credits (1 credit = S$1) go into the kid's wallet.
 
-Play: https://retardedlama.github.io/factory/
+Live at https://retardedlama.github.io/factory/
