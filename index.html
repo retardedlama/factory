@@ -64,12 +64,12 @@ input:focus,select:focus{outline:none;border-color:var(--base)}
    To connect different phones, paste your Firebase Realtime Database URL here, e.g.
    'https://my-quests-default-rtdb.asia-southeast1.firebasedatabase.app'
    Leave it empty to try the app on one device only (demo mode). */
-const VERSION = '3';   // bump this every time the file changes
+const VERSION = '4';   // bump this every time the file changes
 const DB_URL = 'https://quests-d063d-default-rtdb.asia-southeast1.firebasedatabase.app';
 /* ============================================ */
 
 const $ = id => document.getElementById(id);
-['quests-demo-db','quests-me','quests-seen'].forEach(k => localStorage.removeItem(k));   // wipe old test data
+['quests-demo-db','quests-me','quests-seen','qv2-demo-db','qv2-me','qv2-seen'].forEach(k => localStorage.removeItem(k));   // wipe old accounts
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => 'S$' + Number(n || 0).toFixed(2);
 const newToken = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
@@ -91,21 +91,21 @@ function ask(text, {okText = 'OK', input = null, danger = false} = {}){
 }
 
 /* ---------- database (Firebase REST, or local demo) ---------- */
-const fake = () => JSON.parse(localStorage.getItem('qv2-demo-db') || '{}');
+const fake = () => JSON.parse(localStorage.getItem('qv3-demo-db') || '{}');
 const walk = (o, p) => p.split('/').reduce((a, k) => a == null ? null : a[k], o) ?? null;
 function setIn(o, p, v){ const ks = p.split('/'), last = ks.pop(); let a = o; for (const k of ks) a = a[k] ??= {}; if (v === null) delete a[last]; else a[last] = v; }
 const db = {
   async get(p){ if (DB_URL) { const r = await fetch(`${DB_URL}/${p}.json`, {cache:'no-store'}); if (!r.ok) throw Error(r.status); return r.json(); } return walk(fake(), p); },
-  async put(p, v){ if (DB_URL) { const r = await fetch(`${DB_URL}/${p}.json`, {method:'PUT', body:JSON.stringify(v)}); if (!r.ok) throw Error(r.status); return; } const f = fake(); setIn(f, p, v); localStorage.setItem('qv2-demo-db', JSON.stringify(f)); },
-  async patch(p, v){ if (DB_URL) { const r = await fetch(`${DB_URL}/${p}.json`, {method:'PATCH', body:JSON.stringify(v)}); if (!r.ok) throw Error(r.status); return; } const f = fake(); setIn(f, p, {...(walk(f, p) || {}), ...v}); localStorage.setItem('qv2-demo-db', JSON.stringify(f)); },
+  async put(p, v){ if (DB_URL) { const r = await fetch(`${DB_URL}/${p}.json`, {method:'PUT', body:JSON.stringify(v)}); if (!r.ok) throw Error(r.status); return; } const f = fake(); setIn(f, p, v); localStorage.setItem('qv3-demo-db', JSON.stringify(f)); },
+  async patch(p, v){ if (DB_URL) { const r = await fetch(`${DB_URL}/${p}.json`, {method:'PATCH', body:JSON.stringify(v)}); if (!r.ok) throw Error(r.status); return; } const f = fake(); setIn(f, p, {...(walk(f, p) || {}), ...v}); localStorage.setItem('qv3-demo-db', JSON.stringify(f)); },
 };
 
 /* ---------- state ---------- */
-let me = localStorage.getItem('qv2-me');           // my token
+let me = localStorage.getItem('qv3-me');           // my token
 let acct = null, other = null, quests = {}, txs = {}, ready = false, offline = false;
 let tab = 'quests', draft = null;   // draft = {t, c} while the parent is writing a quest
 const WAIT = 5 * 60 * 60 * 1000;     // one quest every 5 hours
-const seen = JSON.parse(localStorage.getItem('qv2-seen') || '{}');
+const seen = JSON.parse(localStorage.getItem('qv3-seen') || '{}');
 const childToken = () => acct?.role === 'child' ? me : acct?.linked;
 const qList = () => Object.entries(quests || {}).map(([id, q]) => ({id, ...q})).sort((a, b) => b.at - a.at);
 
@@ -113,7 +113,7 @@ async function load(){
   try {
     if (!me) { acct = null; ready = true; return draw(); }
     acct = await db.get('accounts/' + me);
-    if (!acct) { localStorage.removeItem('qv2-me'); me = null; ready = true; return draw(); }
+    if (!acct) { localStorage.removeItem('qv3-me'); me = null; ready = true; return draw(); }
     other = acct.linked ? await db.get('accounts/' + acct.linked) : null;
     quests = childToken() ? (await db.get('quests/' + childToken())) || {} : {};
     txs = childToken() ? (await db.get('tx/' + childToken())) || {} : {};
@@ -131,7 +131,7 @@ function notify(){
     if (acct.role === 'parent' && q.status === 'submitted') toast(`${other?.name || 'Your child'} finished: ${q.t}`);
     seen[key] = 1;
   }
-  localStorage.setItem('qv2-seen', JSON.stringify(seen));
+  localStorage.setItem('qv3-seen', JSON.stringify(seen));
 }
 
 /* ---------- account ---------- */
@@ -139,14 +139,14 @@ async function create(role){
   const name = ($('name').value || '').trim(); if (!name) return toast('Type your name first');
   let t; do { t = newToken(); } while (await db.get('accounts/' + t));
   await db.put('accounts/' + t, {role, name, credits:0, linked:null, at:Date.now()});
-  me = t; localStorage.setItem('qv2-me', t); tab = 'quests'; load();
+  me = t; localStorage.setItem('qv3-me', t); tab = 'quests'; load();
 }
 async function signIn(){
   const t = ($('signin').value || '').trim().toUpperCase(); if (!t) return;
   if (!(await db.get('accounts/' + t))) return toast('No account with that token');
-  me = t; localStorage.setItem('qv2-me', t); tab = 'quests'; load();
+  me = t; localStorage.setItem('qv3-me', t); tab = 'quests'; load();
 }
-async function signOut(){ if (!(await ask(`Sign out? Write down your token first so you can sign back in:<br><span class="token">${me}</span>`, {okText:'Sign out'}))) return; localStorage.removeItem('qv2-me'); me = null; acct = null; draw(); }
+async function signOut(){ if (!(await ask(`Sign out? Write down your token first so you can sign back in:<br><span class="token">${me}</span>`, {okText:'Sign out'}))) return; localStorage.removeItem('qv3-me'); me = null; acct = null; draw(); }
 
 /* ---------- parent actions ---------- */
 async function addChild(){
@@ -216,7 +216,7 @@ async function retry(id){ await db.patch(`quests/${me}/${id}`, {status:'open', d
 /* ---------- views ---------- */
 const tag = s => `<span class="tag t-${s}">${{open:'To do', submitted:'Waiting', accepted:'Accepted', declined:'Declined'}[s]}</span>`;
 function tabsBar(list){ return `<div class="tabs">${list.map(([k, l, n]) => `<button class="${tab === k ? 'on' : ''}" onclick="tab='${k}';draw()">${l}${n ? `<span class="count">${n}</span>` : ''}</button>`).join('')}</div>`; }
-function header(){ return `<div class="top"><div><h1>${esc(acct.name)}</h1><div class="muted">${acct.role === 'parent' ? 'Parent' : 'Child'} · token <b>${me}</b></div></div><div class="row" style="gap:14px"><button class="link" onclick="update()">${newVersion ? '<b>Update now</b>' : 'Update'}</button><button class="link" onclick="signOut()">Sign out</button></div></div>`; }
+function header(){ return `<div class="top"><div><h1>${esc(acct.name)}</h1><div class="muted">${acct.role === 'parent' ? 'Parent' : 'Child'} · token <b>${me}</b> · v${VERSION}</div></div><div class="row" style="gap:14px"><button class="link" onclick="update()">${newVersion ? '<b>Update now</b>' : 'Update'}</button><button class="link" onclick="signOut()">Sign out</button></div></div>`; }
 
 function startView(){
   return `<div class="center">
@@ -286,13 +286,19 @@ function draw(){
 }
 /* update: reload the newest version from the site; your login is kept on this device */
 let newVersion = false;
-function update(){ const u = location.href.split(/[?#]/)[0]; location.replace(u + '?v=' + Date.now()); }
+async function latestVersion(){
+  const t = await (await fetch(location.href.split(/[?#]/)[0] + '?check=' + Date.now(), {cache:'no-store'})).text();
+  return (t.match(/const VERSION = '([^']+)'/) || [])[1];
+}
+async function update(){
+  toast('Checking for updates…');
+  let v; try { v = await latestVersion(); } catch(e) { return toast("Can't check right now. Check your internet."); }
+  if (v && v === VERSION) return toast(`You're up to date (version ${VERSION})`);
+  toast('Updating…');
+  location.href = location.href.split(/[?#]/)[0] + '?v=' + Date.now();   // login is kept on this device
+}
 async function checkVersion(){
-  try {
-    const t = await (await fetch(location.href.split(/[?#]/)[0] + '?check=' + Date.now(), {cache:'no-store'})).text();
-    const v = (t.match(/const VERSION = '([^']+)'/) || [])[1];
-    if (v && v !== VERSION && !newVersion) { newVersion = true; draw(); toast('New version ready. Tap Update now.'); }
-  } catch(e) {}
+  try { const v = await latestVersion(); if (v && v !== VERSION && !newVersion) { newVersion = true; draw(); toast('New version ready. Tap Update now.'); } } catch(e) {}
 }
 if (location.search.includes('v=')) history.replaceState(null, '', location.href.split('?')[0]);
 setTimeout(checkVersion, 3000); setInterval(checkVersion, 60000);
