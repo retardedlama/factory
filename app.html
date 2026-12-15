@@ -65,7 +65,7 @@ input:focus,select:focus{outline:none;border-color:var(--base)}
    To connect different phones, paste your Firebase Realtime Database URL here, e.g.
    'https://my-quests-default-rtdb.asia-southeast1.firebasedatabase.app'
    Leave it empty to try the app on one device only (demo mode). */
-const VERSION = '6';   // bump this every time the file changes
+const VERSION = '7';   // bump this every time the file changes
 const DB_URL = 'https://quests-d063d-default-rtdb.asia-southeast1.firebasedatabase.app';
 /* ============================================ */
 
@@ -108,7 +108,7 @@ const MAX_PARENTS = 2;
 const hasParent = () => Object.keys(acct?.parents || {}).length > 0;
 const parentNames = () => parents.map(p => p.name).join(' & ') || 'your parent';
 let tab = 'quests', draft = null;   // draft = {t, c} while the parent is writing a quest
-const WAIT = 5 * 60 * 60 * 1000;     // one quest every 5 hours
+const WAIT = 5 * 60 * 1000;          // one quest every 5 minutes
 const seen = JSON.parse(localStorage.getItem('qv3-seen') || '{}');
 const childToken = () => acct?.role === 'child' ? me : acct?.linked;
 const qList = () => Object.entries(quests || {}).map(([id, q]) => ({id, ...q})).sort((a, b) => b.at - a.at);
@@ -269,8 +269,8 @@ function parentView(){
         <button class="btn line" onclick="D.cancel()">Cancel</button></div>
         <button class="btn full" onclick="D.send()">Send to ${esc(other.name)}</button>`
       : `<button class="btn full" style="margin-top:0" onclick="D.open()" ${ok ? '' : 'disabled'}>+ Add quest</button>`}
-      <p class="muted" style="margin-top:10px">${left && !free ? `Next quest in ${fmtWait(left)}. You can send one quest every 5 hours.`
-        : free ? `You have ${free} free quest${free > 1 ? 's' : ''} from taking one back.` : 'You can send one quest every 5 hours.'}</p></div>
+      <p class="muted" style="margin-top:10px">${left && !free ? `Next quest in ${fmtWait(left)}. You can send one quest every 5 minutes.`
+        : free ? `You have ${free} free quest${free > 1 ? 's' : ''} from taking one back.` : 'You can send one quest every 5 minutes.'}</p></div>
       ${kidView(all)}`;
     }
   }
