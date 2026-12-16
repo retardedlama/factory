@@ -1,0 +1,83 @@
+{
+"updated": "2026-12-16 22:05 SGT",
+"fx": 1.29,
+"rules": {
+"cap": 300,
+"stretch": 500,
+"psaFee": 65,
+"cgcFee": 45
+},
+"deals": [
+{
+"name": "Mega Charizard X ex SIR 125/094",
+"set": "Phantasmal Flames",
+"price": 600,
+"ship": 2,
+"grader": "PSA",
+"p10": 2265,
+"p9": 850,
+"gem": 0.6,
+"photos": [
+"img/chx-f.jpg",
+"img/chx-b.jpg"
+],
+"seller": "cleaningup_myroom \u00b7 5.0 (37)",
+"url": "https://www.carousell.sg/p/1445759019",
+"note": "Over your S$500 stretch cap. Comps are from Jul 2026 and may have dropped since.",
+"total": 8
+},
+{
+"name": "Charizard ex SIR 223/197 (each, pair for S$250)",
+"set": "Obsidian Flames",
+"price": 125,
+"ship": 1,
+"grader": "PSA",
+"p10": 457,
+"p9": 135,
+"gem": 0.225,
+"photos": [
+"img/chz-f.jpg"
+],
+"seller": "yorkkay3 \u00b7 5.0 (74)",
+"url": "https://www.carousell.sg/p/1478543354",
+"note": "No back photos. Ask the seller before buying.",
+"total": 1
+},
+{
+"name": "Greninja ex SIR 148/128",
+"set": "30th Celebration",
+"price": 20,
+"ship": 2,
+"grader": "PSA",
+"p10": 230,
+"p9": 61,
+"gem": 0.3,
+"photos": [
+"img/gre-f.jpg",
+"img/gre-b.jpg"
+],
+"seller": "chee3p \u00b7 5.0 (519)",
+"url": "https://www.carousell.sg/p/1476676539",
+"note": "10 rate is a guess (no pop data yet).",
+"total": 2
+},
+{
+"name": "Galarian Articuno V Alt Art 170/198",
+"set": "Chilling Reign",
+"price": 75,
+"ship": 3,
+"grader": "PSA",
+"p10": 200,
+"p9": 73,
+"gem": 0.53,
+"photos": [
+"img/art-f.jpg",
+"img/art-b.jpg"
+],
+"seller": "ultraloop \u00b7 4.9 (1,646)",
+"url": "https://www.carousell.sg/p/1477711329",
+"note": "About 53% of PSA submissions come back 10.",
+"total": 2
+}
+]
+}

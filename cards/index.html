@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Card flip finder</title>
+<meta name="claude:search" content="A simple list of raw Pokémon cards for sale on Carousell. Each card shows the seller's photos, the price, and the profit or loss after grading if it gets a PSA 10 or a PSA 9, in green or red. Plain white page with black boxes.">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#000;font:16px/1.4 system-ui,-apple-system,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}
+h1{font-size:26px;margin:6px 0 2px}
+.sub{font-size:13px;margin:0 0 14px}
+.card{border:2px solid #000;border-radius:12px;padding:12px;margin-bottom:14px}
+.nm{font-weight:700;font-size:17px}
+.ph{display:flex;gap:8px;overflow-x:auto;margin:10px 0}
+.ph img{height:200px;border:1px solid #000;border-radius:8px;flex:none}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grid div{border:2px solid #000;border-radius:10px;padding:8px;text-align:center;font-size:13px}
+.grid b{display:block;font-size:20px}
+.up b{color:#16a34a}.down b{color:#dc2626}.flat b{color:#000}
+a{display:block;margin-top:10px;text-align:center;line-height:42px;border:2px solid #000;border-radius:10px;color:#000;font-weight:700;text-decoration:none}
+.more{font-size:13px}
+</style></head><body><main>
+<h1>Card flip finder</h1>
+<p class="sub" id="upd"></p>
+<div id="list"></div>
+<p class="sub">Profit/loss = what it sells for graded, minus price, shipping and about S$65 PSA grading. Green = profit, red = loss, white = about break-even.</p>
+</main>
+<script>
+{
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const box=(l,v)=>`<div class="${v>5?'up':v<-5?'down':'flat'}">${l}<b>${v<0?'−':'+'}S$${Math.abs(Math.round(v))}</b></div>`;
+fetch('deals.json').then(r=>r.json()).then(D=>{
+  document.getElementById('upd').textContent='Last check: '+D.updated;
+  const rows=D.deals.map(x=>{const all=x.price+x.ship+D.rules.psaFee;return{x,a:x.p10*D.fx-all,b:x.p9*D.fx-all}}).sort((m,n)=>n.a-m.a);
+  document.getElementById('list').innerHTML=rows.map(({x,a,b})=>`<div class="card">
+<div class="nm">${e(x.name)}</div>
+<div class="ph">${x.photos.map(p=>`<img src="${e(p)}" alt="Seller photo">`).join('')}</div>
+${x.total>x.photos.length?`<div class="more">${x.total} photos on the listing</div>`:''}
+<div class="grid"><div>Price<b>S$${e(x.price)}</b></div>${box('If PSA 10',a)}${box('If PSA 9',b)}</div>
+<a href="${e(x.url)}">Open on Carousell</a></div>`).join('');
+}).catch(()=>{document.getElementById('upd').textContent='Could not load the list.'});
+}
+</script></body></html>
