@@ -23,8 +23,8 @@ a{display:block;margin-top:10px;text-align:center;line-height:42px;border:2px so
 .more{font-size:13px}
 </style></head><body><main>
 <h1>Card flip finder</h1>
-<p class="sub" id="upd"></p><button id="rf">Update</button><div class="tabs"><button id="ta" class="on">Deals</button><button id="tb">Advanced</button></div>
-<div id="list"></div><div id="adv" hidden></div>
+<p class="sub" id="upd"></p><button id="rf">Update</button>
+<div id="list"></div>
 <p class="sub">Profit/loss = what it sells for graded, minus price, shipping and about S$65 PSA grading. Green = profit, red = loss, white = about break-even.</p>
 </main>
 <script>
@@ -51,12 +51,7 @@ function load(){document.getElementById('upd').textContent='Updating…';fetch('
 ${x.total>x.photos.length?`<div class="more">${x.total} photos on the listing</div>`:''}
 <div class="grid"><div>Price<b>S$${e(x.price)}</b></div>${box('If PSA 10',a)}${box('If PSA 9',b)}</div>
 <a href="${e(x.url)}">Open on Carousell</a></div>`).join('');
-  const mx=Math.max(...D.deals.map(x=>x.p10))*D.fx;
-  document.getElementById('adv').innerHTML=D.deals.map(x=>{const all=x.price+x.ship+D.rules.psaFee,bar=(l,v,c='')=>`<div class="bar ${c}"><span>${l}</span><i style="width:${Math.max(2,v/mx*100)}%"></i><span>S$${Math.round(v)}</span></div>`;return `<div class="card"><div class="nm">${e(x.name)}</div>
-${x.hist?chart(x.hist,D.fx):''}${bar('Raw',(x.raw||0)*D.fx)}${bar('PSA 9',x.p9*D.fx)}${bar('PSA 10',x.p10*D.fx)}${bar('Your cost',all,'cost')}
-<div class="more">Source: <a style="display:inline;border:0;line-height:1.4;text-decoration:underline" href="${e(x.srcUrl||'#')}">${e(x.src||'sold listings')}</a> · US$ × ${D.fx}</div></div>`}).join('');
 }).catch(()=>{document.getElementById('upd').textContent='Could not load the list.'})}
-document.getElementById('rf').onclick=load;
-const ta=document.getElementById('ta'),tb=document.getElementById('tb'),sw=n=>{ta.classList.toggle('on',!n);tb.classList.toggle('on',n);document.getElementById('list').hidden=n;document.getElementById('adv').hidden=!n};ta.onclick=()=>sw(false);tb.onclick=()=>sw(true);load();
+document.getElementById('rf').onclick=load;load();
 }
 </script></body></html>
