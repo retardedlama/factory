@@ -12,6 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <style>
 *{box-sizing:border-box}
+button{color:#000;-webkit-appearance:none;appearance:none}
 :root{--base:#000}
 body{margin:0;background:#fff;color:#000;font:16px/1.5 system-ui,-apple-system,Arial,sans-serif}
 .wrap{max-width:460px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 48px}
@@ -48,7 +49,7 @@ input:focus,select:focus{outline:none;border-color:var(--base)}
 .photo svg{width:34px;height:34px}
 .slot input{height:38px;font-size:15px;padding:0 10px}
 .slot .x{position:absolute;top:10px;right:10px;background:#fff;border:1px solid #000;border-radius:50%;width:28px;height:28px;padding:0;font-size:13px;line-height:1}
-.slot b{font-size:15px}.addslot{display:grid;place-items:center;min-height:180px;border:1px dashed #000;border-radius:8px;background:#fff;font:inherit;font-size:34px;cursor:pointer}
+.slot b{font-size:15px}.addslot{color:#000;display:grid;place-items:center;min-height:180px;border:1px dashed #000;border-radius:8px;background:#fff;font:inherit;font-size:34px;cursor:pointer}
 .x{background:none;border:none;font-size:16px;color:#000;cursor:pointer;padding:4px 6px}
 .check{width:24px;height:24px;accent-color:#000;flex:none;margin:0}
 .check:disabled{opacity:1;cursor:default}
@@ -73,7 +74,7 @@ input:focus,select:focus{outline:none;border-color:var(--base)}
    To connect different phones, paste your Firebase Realtime Database URL here, e.g.
    'https://my-quests-default-rtdb.asia-southeast1.firebasedatabase.app'
    Leave it empty to try the app on one device only (demo mode). */
-const VERSION = '11';   // bump this every time the file changes
+const VERSION = '12';   // bump this every time the file changes
 const DB_URL = 'https://quests-d063d-default-rtdb.asia-southeast1.firebasedatabase.app';
 /* ============================================ */
 
