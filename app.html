@@ -41,8 +41,14 @@ input:focus,select:focus{outline:none;border-color:var(--base)}
 .item{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #000}
 .box h2+.item,.box .item:first-child{border-top:none}
 .item .grow{flex:1;min-width:0}
-.thumb{width:46px;height:64px;object-fit:contain;flex:none;border-radius:4px;background:#f2f2f2}
-.price{font-weight:700;white-space:nowrap;text-align:right}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.slot{border:1px solid #000;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px;position:relative}
+.photo{display:grid;place-items:center;aspect-ratio:1;border:1px dashed #000;border-radius:6px;overflow:hidden;cursor:pointer;background:#fff}
+.photo img{width:100%;height:100%;object-fit:cover}
+.photo svg{width:34px;height:34px}
+.slot input{height:38px;font-size:15px;padding:0 10px}
+.slot .x{position:absolute;top:10px;right:10px;background:#fff;border:1px solid #000;border-radius:50%;width:28px;height:28px;padding:0;font-size:13px;line-height:1}
+.slot b{font-size:15px}.addslot{display:grid;place-items:center;min-height:180px;border:1px dashed #000;border-radius:8px;background:#fff;font:inherit;font-size:34px;cursor:pointer}
 .x{background:none;border:none;font-size:16px;color:#000;cursor:pointer;padding:4px 6px}
 .check{width:24px;height:24px;accent-color:#000;flex:none;margin:0}
 .check:disabled{opacity:1;cursor:default}
@@ -67,7 +73,7 @@ input:focus,select:focus{outline:none;border-color:var(--base)}
    To connect different phones, paste your Firebase Realtime Database URL here, e.g.
    'https://my-quests-default-rtdb.asia-southeast1.firebasedatabase.app'
    Leave it empty to try the app on one device only (demo mode). */
-const VERSION = '10';   // bump this every time the file changes
+const VERSION = '11';   // bump this every time the file changes
 const DB_URL = 'https://quests-d063d-default-rtdb.asia-southeast1.firebasedatabase.app';
 /* ============================================ */
 
@@ -105,7 +111,7 @@ const db = {
 
 /* ---------- state ---------- */
 let me = localStorage.getItem('qv3-me');           // my token
-let wish = {}, wishResults = null, wishBusy = false, pricesFreshAt = 0;
+let wish = {};
 let acct = null, other = null, parents = [], coParents = [], quests = {}, txs = {}, ready = false, offline = false;
 const MAX_PARENTS = 2;
 const hasParent = () => Object.keys(acct?.parents || {}).length > 0;
@@ -286,86 +292,44 @@ function kidView(all){
     ${results.length ? `<div class="row" style="justify-content:space-between;margin:14px 0 6px"><span class="muted">Results</span><button class="link" onclick="hideQ([${results.map(q => `'${q.id}'`).join(',')}])">Remove all</button></div>${results.map(q => `<div class="item"><div class="grow">${esc(q.t)}<div class="muted">${from(q)} · ${q.status === 'accepted' ? `Quest accepted · +${q.c}` : `Quest declined${q.retried ? ' · no tries left' : ''}`}</div></div>${tag(q.status)}<button class="x" onclick="hideQ(['${q.id}'])" aria-label="Remove">✕</button></div>`).join('')}` : ''}
   </div>`;
 }
-/* ---------- wishlist (Pokémon card prices from pokemontcg.io, money rates from frankfurter.dev) ---------- */
-let fx = JSON.parse(localStorage.getItem('qv3-fx') || 'null');
-async function getFx(){
-  if (fx && Date.now() - fx.at < 864e5) return fx;
-  try {
-    const r = await (await fetch('https://api.frankfurter.dev/v1/latest?from=USD&to=SGD,EUR')).json();
-    fx = {USD:r.rates.SGD, EUR:r.rates.SGD / r.rates.EUR, at:Date.now()}; localStorage.setItem('qv3-fx', JSON.stringify(fx));
-  } catch(e) { fx = fx || {USD:1.30, EUR:1.40, at:0}; }   // rough backup rates
-  return fx;
+/* ---------- wishlist: plain slots with a photo, a name and a price ---------- */
+const camIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.6"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
+const slotPrice = w => w.price ?? (w.sgd ? Math.round(w.sgd * 100) / 100 : null);
+async function slotAdd(){ const id = newId(); await db.patch('wish/' + me, {[id]: {name:'', price:null, at:Date.now()}}); await load(); $('n' + id)?.focus(); }
+async function slotSet(id, field, v){
+  const val = field === 'price' ? (parseFloat(v) >= 0 ? Math.round(parseFloat(v) * 100) / 100 : null) : v.trim();
+  wish[id] = {...wish[id], [field]: val};
+  const t = $('wtotal'); if (t) t.textContent = money(Object.values(wish).reduce((a, w) => a + (slotPrice(w) || 0), 0));
+  await db.patch(`wish/${me}/${id}`, {[field]: val});
 }
-function cardPrice(card, rates){
-  const tp = card.tcgplayer?.prices || {};
-  const v = tp.holofoil || tp.normal || tp.reverseHolofoil || tp['1stEditionHolofoil'] || Object.values(tp)[0] || {};
-  const usd = v.market || v.mid || null;
-  const cm = card.cardmarket?.prices || {};
-  const eur = cm.avg30 || cm.averageSellPrice || cm.trendPrice || null;
-  const vals = [usd && usd * rates.USD, eur && eur * rates.EUR].filter(Boolean);
-  return {usd, eur, sgd: vals.length ? vals.reduce((a, b) => a + b) / vals.length : null, updated: card.tcgplayer?.updatedAt || card.cardmarket?.updatedAt || ''};
+async function slotDel(id){ if (await ask('Remove this slot?', {okText:'Remove'})) { await db.put(`wish/${me}/${id}`, null); load(); } }
+function shrink(file){   // make the photo small so it saves fast
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, 480 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.72)); };
+    img.onerror = rej; img.src = url;
+  });
 }
-const PTCG = 'https://api.pokemontcg.io/v2/cards?select=id,name,set,number,images,tcgplayer,cardmarket&';
-async function wishSearch(){
-  const t = ($('ws').value || '').trim().replace(/["\\]/g, ''); if (!t) return;
-  wishBusy = true; wishResults = null; draw();
-  try {
-    const q = t.split(/\s+/).map(w => `name:${w}*`).join(' ');
-    const [r, rates] = await Promise.all([fetch(PTCG + 'pageSize=12&orderBy=-set.releaseDate&q=' + encodeURIComponent(q)).then(r => r.json()), getFx()]);
-    wishResults = (r.data || []).map(c => ({id:c.id, name:c.name, set:c.set?.name || '', number:c.number || '', img:c.images?.small || '', ...cardPrice(c, rates)}));
-  } catch(e) { wishResults = []; toast("Can't search right now. Check your internet."); }
-  wishBusy = false; draw();
-}
-async function wishAdd(i){
-  const c = wishResults[i]; if (!c) return;
-  await db.patch('wish/' + me, {[newId()]: {...c, cardId:c.id, id:null, at:Date.now()}});
-  toast('Added ' + c.name + ' to your wishlist'); wishResults = null; load();
-}
-async function wishAddOther(){
-  const n = ($('wo').value || '').trim(), p = parseFloat($('wp').value); if (!n) return toast('Type what you want first');
-  await db.patch('wish/' + me, {[newId()]: {name:n, sgd: p > 0 ? p : null, custom:true, at:Date.now()}});
-  toast('Added ' + n); load();
-}
-async function wishRemove(id){ if (await ask(`Remove "${esc(wish[id]?.name)}" from your wishlist?`, {okText:'Remove'})) { await db.put(`wish/${me}/${id}`, null); load(); } }
-async function refreshPrices(){   // keep card prices up to date, at most every 30 minutes
-  const items = Object.entries(wish || {}).filter(([, w]) => w.cardId);
-  if (!items.length || Date.now() - pricesFreshAt < 18e5) return; pricesFreshAt = Date.now();
-  try {
-    const q = '(' + items.map(([, w]) => `id:${w.cardId}`).join(' OR ') + ')';
-    const [r, rates] = await Promise.all([fetch(PTCG + 'pageSize=250&q=' + encodeURIComponent(q)).then(r => r.json()), getFx()]);
-    const byId = Object.fromEntries((r.data || []).map(c => [c.id, cardPrice(c, rates)]));
-    const upd = {};
-    for (const [id, w] of items) if (byId[w.cardId]) upd[id] = {...w, ...byId[w.cardId]};
-    if (Object.keys(upd).length) { await db.patch('wish/' + childToken(), upd); Object.assign(wish, upd); draw(); }
-  } catch(e) {}
-}
-function wishList(canEdit){
-  const items = Object.entries(wish || {}).sort((a, b) => b[1].at - a[1].at);
-  if (!items.length) return `<p class="empty">${canEdit ? 'Nothing yet. Search for a card above.' : 'Nothing on the wishlist yet.'}</p>`;
-  const total = items.reduce((a, [, w]) => a + (w.sgd || 0), 0);
-  return `<p class="muted" style="margin-bottom:4px">Total market value about <b>${money(total)}</b></p>` + items.map(([id, w]) => `<div class="item">
-    ${w.img ? `<img class="thumb" src="${esc(w.img)}" alt="" loading="lazy">` : ''}
-    <div class="grow"><b>${esc(w.name)}</b><div class="muted">${w.custom ? 'Other item' : `${esc(w.set)} · #${esc(w.number)}`}</div>
-      ${w.custom ? '' : `<div class="muted">${[w.usd ? `TCGplayer US$${w.usd.toFixed(2)}` : '', w.eur ? `Cardmarket €${w.eur.toFixed(2)}` : ''].filter(Boolean).join(' · ') || 'No price data'}${w.updated ? ` · ${esc(w.updated)}` : ''}</div>`}</div>
-    <div class="price">${w.sgd ? money(w.sgd) : '—'}<div class="muted" style="font-weight:400">${w.custom ? (w.sgd ? 'price' : '') : 'avg value'}</div></div>
-    ${canEdit ? `<button class="x" onclick="wishRemove('${id}')" aria-label="Remove">✕</button>` : ''}</div>`).join('');
+async function slotPhoto(id, input){
+  const f = input.files?.[0]; if (!f) return;
+  try { const data = await shrink(f); wish[id] = {...wish[id], img:data}; draw(); await db.patch(`wish/${me}/${id}`, {img:data}); }
+  catch(e) { toast("Couldn't use that photo. Try another one."); }
 }
 function wishView(canEdit){
-  setTimeout(refreshPrices, 0);
-  const results = wishResults === null ? '' : wishResults.length ? wishResults.map((c, i) => `<div class="item">
-      ${c.img ? `<img class="thumb" src="${esc(c.img)}" alt="" loading="lazy">` : ''}
-      <div class="grow"><b>${esc(c.name)}</b><div class="muted">${esc(c.set)} · #${esc(c.number)}</div></div>
-      <div class="price">${c.sgd ? money(c.sgd) : '—'}<div class="muted" style="font-weight:400">avg value</div></div>
-      <button class="btn line" style="height:36px;padding:0 12px" onclick="wishAdd(${i})">Add</button></div>`).join('')
-    : '<p class="empty" style="margin-top:10px">No cards found. Try another name.</p>';
-  return (canEdit ? `<div class="box"><h2>Add a Pokémon card</h2>
-      <div class="row"><input id="ws" placeholder="Card name, e.g. Charizard ex" maxlength="40" onkeydown="if(event.key==='Enter')wishSearch()"><button class="btn" onclick="wishSearch()">Search</button></div>
-      ${wishBusy ? '<p class="muted" style="margin-top:10px">Searching…</p>' : results ? `<p class="muted" style="margin-top:10px">Pick one. Average of TCGplayer and Cardmarket prices, in S$.</p>${results}` : ''}
-    </div>
-    <div class="box"><h2>Add something else</h2>
-      <div class="row"><input id="wo" placeholder="e.g. Booster box" maxlength="40"><input id="wp" type="number" inputmode="decimal" placeholder="S$ (optional)" style="width:120px;flex:none"></div>
-      <button class="btn line full" onclick="wishAddOther()">Add to wishlist</button></div>` : '')
-    + `<div class="box"><h2>${canEdit ? 'My wishlist' : esc(other?.name || 'Child') + "'s wishlist"}</h2>${wishList(canEdit)}</div>`;
+  const items = Object.entries(wish || {}).sort((a, b) => a[1].at - b[1].at);
+  const total = items.reduce((a, [, w]) => a + (slotPrice(w) || 0), 0);
+  const slot = ([id, w]) => canEdit ? `<div class="slot">
+      <label class="photo">${w.img ? `<img src="${esc(w.img)}" alt="">` : camIcon}<input type="file" accept="image/*" hidden onchange="slotPhoto('${id}', this)"></label>
+      <input id="n${id}" value="${esc(w.name)}" placeholder="Name" maxlength="40" onchange="slotSet('${id}','name',this.value)">
+      <input value="${slotPrice(w) ?? ''}" placeholder="S$" type="number" inputmode="decimal" min="0" step="0.01" onchange="slotSet('${id}','price',this.value)">
+      <button class="x" onclick="slotDel('${id}')" aria-label="Remove slot">✕</button></div>`
+    : `<div class="slot"><div class="photo" style="cursor:default">${w.img ? `<img src="${esc(w.img)}" alt="">` : camIcon}</div>
+      <b>${esc(w.name) || '—'}</b><span>${slotPrice(w) != null ? money(slotPrice(w)) : '—'}</span></div>`;
+  return `<div class="box"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">${canEdit ? 'Wishlist' : esc(other?.name || 'Child') + "'s wishlist"}</h2><b id="wtotal">${money(total)}</b></div>
+    <div class="slots">${items.map(slot).join('')}${canEdit ? '<button class="addslot" onclick="slotAdd()" aria-label="Add slot">+</button>' : ''}</div>
+    ${!canEdit && !items.length ? '<p class="empty">Empty</p>' : ''}</div>`;
 }
 
 function parentView(){
