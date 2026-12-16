@@ -30,6 +30,12 @@ a{display:block;margin-top:10px;text-align:center;line-height:42px;border:2px so
 <script>
 {
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const chart=(h,fx)=>{const W=320,Hh=140,p=6,pts=[...h.raw,...h.p10].map(q=>[Date.parse(q[0]),q[1]*fx]);const t0=Math.min(...pts.map(q=>q[0])),t1=Math.max(...pts.map(q=>q[0]))||t0+1,v1=Math.max(...pts.map(q=>q[1]))*1.1;
+const X=t=>p+(t-t0)/((t1-t0)||1)*(W-2*p),Y=v=>Hh-p-v/v1*(Hh-2*p);
+const ln=(a,lab)=>{if(!a.length)return'';const s=a.map(q=>[X(Date.parse(q[0])),Y(q[1]*fx)]),c=a.length>1&&a.at(-1)[1]<a[0][1]?'#dc2626':'#16a34a';
+return (a.length>1?`<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${s.map(q=>q.join(',')).join(' ')}"/>`:'')+s.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="3" fill="${c}"/>`).join('')+`<text x="${Math.min(s.at(-1)[0],W-60)}" y="${s.at(-1)[1]-6}" font-size="11">${lab} S$${Math.round(a.at(-1)[1]*fx)}</text>`};
+return `<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;border:1px solid #000;border-radius:8px;margin:6px 0">${ln(h.raw,'Raw')}${ln(h.p10,'PSA 10')}</svg><div class="more">${new Date(t0).toLocaleDateString('en-SG',{month:'short',year:'numeric'})} → ${new Date(t1).toLocaleDateString('en-SG',{month:'short',year:'numeric'})} · green = up, red = down</div>`};
 const box=(l,v)=>`<div class="${v>5?'up':v<-5?'down':'flat'}">${l}<b>${v<0?'−':'+'}S$${Math.abs(Math.round(v))}</b></div>`;
 function load(){document.getElementById('upd').textContent='Updating…';fetch('deals.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(D=>{
   document.getElementById('upd').textContent='Last check: '+D.updated;
@@ -42,7 +48,7 @@ ${x.total>x.photos.length?`<div class="more">${x.total} photos on the listing</d
 <a href="${e(x.url)}">Open on Carousell</a></div>`).join('');
   const mx=Math.max(...D.deals.map(x=>x.p10))*D.fx;
   document.getElementById('adv').innerHTML=D.deals.map(x=>{const all=x.price+x.ship+D.rules.psaFee,bar=(l,v,c='')=>`<div class="bar ${c}"><span>${l}</span><i style="width:${Math.max(2,v/mx*100)}%"></i><span>S$${Math.round(v)}</span></div>`;return `<div class="card"><div class="nm">${e(x.name)}</div>
-${bar('Raw',(x.raw||0)*D.fx)}${bar('PSA 9',x.p9*D.fx)}${bar('PSA 10',x.p10*D.fx)}${bar('Your cost',all,'cost')}
+${x.hist?chart(x.hist,D.fx):''}${bar('Raw',(x.raw||0)*D.fx)}${bar('PSA 9',x.p9*D.fx)}${bar('PSA 10',x.p10*D.fx)}${bar('Your cost',all,'cost')}
 <div class="more">Source: <a style="display:inline;border:0;line-height:1.4;text-decoration:underline" href="${e(x.srcUrl||'#')}">${e(x.src||'sold listings')}</a> · US$ × ${D.fx}</div></div>`}).join('');
 }).catch(()=>{document.getElementById('upd').textContent='Could not load the list.'})}
 document.getElementById('rf').onclick=load;

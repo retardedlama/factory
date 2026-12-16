@@ -27,7 +27,37 @@
 "total": 8,
 "raw": 800,
 "src": "PriceCharting (via Wargamer) + eBay sold PSA 9",
-"srcUrl": "https://www.pricecharting.com/search-products?q=mega+charizard+x+ex+125&type=prices"
+"srcUrl": "https://www.pricecharting.com/search-products?q=mega+charizard+x+ex+125&type=prices",
+"hist": {
+"raw": [
+[
+"2025-12-15",
+564.97
+],
+[
+"2026-06-18",
+878.51
+],
+[
+"2026-08-07",
+774.79
+],
+[
+"2026-12-16",
+800
+]
+],
+"p10": [
+[
+"2026-07-25",
+2265
+],
+[
+"2026-12-16",
+2000
+]
+]
+}
 },
 {
 "name": "Charizard ex SIR 223/197 (each, pair for S$250)",
@@ -47,7 +77,45 @@
 "total": 1,
 "raw": 86.3,
 "src": "PriceCharting",
-"srcUrl": "https://www.pricecharting.com/game/pokemon-obsidian-flames/charizard-ex-223"
+"srcUrl": "https://www.pricecharting.com/game/pokemon-obsidian-flames/charizard-ex-223",
+"hist": {
+"raw": [
+[
+"2025-10-06",
+100
+],
+[
+"2025-11-19",
+71.65
+],
+[
+"2026-01-08",
+74.99
+],
+[
+"2026-06-18",
+134.69
+],
+[
+"2026-12-16",
+86.3
+]
+],
+"p10": [
+[
+"2025-04-24",
+320
+],
+[
+"2026-01-09",
+425
+],
+[
+"2026-12-16",
+545.71
+]
+]
+}
 },
 {
 "name": "Greninja ex SIR 148/128",
@@ -68,7 +136,37 @@
 "total": 2,
 "raw": 35.53,
 "src": "PokeInvest (eBay sold medians)",
-"srcUrl": "https://www.pokeinvest.io/card/30th-celebration/greninja-ex-148"
+"srcUrl": "https://www.pokeinvest.io/card/30th-celebration/greninja-ex-148",
+"hist": {
+"raw": [
+[
+"2026-09-16",
+149
+],
+[
+"2026-10-04",
+24.32
+],
+[
+"2026-10-08",
+21.7
+],
+[
+"2026-11-11",
+14.51
+],
+[
+"2026-12-16",
+35.53
+]
+],
+"p10": [
+[
+"2026-12-16",
+229.62
+]
+]
+}
 },
 {
 "name": "Galarian Articuno V Alt Art 170/198",
@@ -89,7 +187,53 @@
 "total": 2,
 "raw": 58.18,
 "src": "PriceCharting",
-"srcUrl": "https://www.pricecharting.com/game/pokemon-chilling-reign/galarian-articuno-v-170"
+"srcUrl": "https://www.pricecharting.com/game/pokemon-chilling-reign/galarian-articuno-v-170",
+"hist": {
+"raw": [
+[
+"2025-04-28",
+43
+],
+[
+"2026-05-11",
+55.6
+],
+[
+"2026-10-14",
+70
+],
+[
+"2026-11-20",
+57
+],
+[
+"2026-12-12",
+58.18
+]
+],
+"p10": [
+[
+"2025-06-10",
+150
+],
+[
+"2026-05-11",
+175
+],
+[
+"2026-10-14",
+202
+],
+[
+"2026-11-20",
+200
+],
+[
+"2026-12-12",
+192.21
+]
+]
+}
 }
 ]
 }
