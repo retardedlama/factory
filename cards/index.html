@@ -31,11 +31,16 @@ a{display:block;margin-top:10px;text-align:center;line-height:42px;border:2px so
 {
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const chart=(h,fx)=>{const W=320,Hh=140,p=6,pts=[...h.raw,...h.p10].map(q=>[Date.parse(q[0]),q[1]*fx]);const t0=Math.min(...pts.map(q=>q[0])),t1=Math.max(...pts.map(q=>q[0]))||t0+1,v1=Math.max(...pts.map(q=>q[1]))*1.1;
-const X=t=>p+(t-t0)/((t1-t0)||1)*(W-2*p),Y=v=>Hh-p-v/v1*(Hh-2*p);
-const ln=(a,lab)=>{if(!a.length)return'';const s=a.map(q=>[X(Date.parse(q[0])),Y(q[1]*fx)]),c=a.length>1&&a.at(-1)[1]<a[0][1]?'#dc2626':'#16a34a';
-return (a.length>1?`<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${s.map(q=>q.join(',')).join(' ')}"/>`:'')+s.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="3" fill="${c}"/>`).join('')+`<text x="${Math.min(s.at(-1)[0],W-60)}" y="${s.at(-1)[1]-6}" font-size="11">${lab} S$${Math.round(a.at(-1)[1]*fx)}</text>`};
-return `<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;border:1px solid #000;border-radius:8px;margin:6px 0">${ln(h.raw,'Raw')}${ln(h.p10,'PSA 10')}</svg><div class="more">${new Date(t0).toLocaleDateString('en-SG',{month:'short',year:'numeric'})} → ${new Date(t1).toLocaleDateString('en-SG',{month:'short',year:'numeric'})} · green = up, red = down</div>`};
+const chart=(h,fx)=>{const W=360,Hh=240,L=52,R=14,T=14,B=34,all=[...h.raw,...h.p10].map(q=>[Date.parse(q[0]),q[1]*fx]);let t0=Math.min(...all.map(q=>q[0])),t1=Math.max(...all.map(q=>q[0]));if(t1-t0<864e5*30){t0-=864e5*15;t1+=864e5*15}
+const v1=Math.max(...all.map(q=>q[1]))*1.15,X=t=>L+(t-t0)/(t1-t0)*(W-L-R),Y=v=>T+(1-v/v1)*(Hh-T-B),d=t=>new Date(t).toLocaleDateString('en-SG',{month:'short',year:'2-digit'});
+let g='';for(let i=0;i<=4;i++){const v=v1*i/4,y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#ddd"/><text x="${L-4}" y="${y+4}" text-anchor="end" font-size="10">S$${Math.round(v)}</text>`}
+for(let i=0;i<=3;i++){const t=t0+(t1-t0)*i/3;g+=`<text x="${X(t)}" y="${Hh-12}" text-anchor="middle" font-size="10">${d(t)}</text>`}
+const ln=(a,lab,dash)=>{if(!a.length)return'';const s=a.map(q=>[X(Date.parse(q[0])),Y(q[1]*fx),q]),c=a.length>1&&a.at(-1)[1]<a[0][1]?'#dc2626':'#16a34a';
+return (a.length>1?`<polyline fill="none" stroke="${c}" stroke-width="2.5" ${dash?'stroke-dasharray="6 4"':''} points="${s.map(q=>q[0]+','+q[1]).join(' ')}"/>`:'')+s.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="${c}"/><text x="${q[0]}" y="${q[1]-8}" text-anchor="middle" font-size="10" font-weight="700">${Math.round(q[2][1]*fx)}</text>`).join('')};
+const pct=a=>a.length>1?` (${a.at(-1)[1]>=a[0][1]?'+':''}${Math.round((a.at(-1)[1]/a[0][1]-1)*100)}%)`:'';
+return `<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;border:1px solid #000;border-radius:8px;margin:6px 0">${g}<line x1="${L}" x2="${L}" y1="${T}" y2="${Hh-B}" stroke="#000"/><line x1="${L}" x2="${W-R}" y1="${Hh-B}" y2="${Hh-B}" stroke="#000"/>${ln(h.raw,'Raw',0)}${ln(h.p10,'PSA 10',1)}</svg>
+<div class="more">━ Raw: S$${Math.round(h.raw.at(-1)[1]*fx)}${pct(h.raw)} · ╍ PSA 10: S$${Math.round(h.p10.at(-1)[1]*fx)}${pct(h.p10)} · green = up, red = down</div>
+<table style="width:100%;font-size:12px;border-collapse:collapse;margin-top:6px">${[...h.raw.map(q=>[q[0],'Raw',q[1]]),...h.p10.map(q=>[q[0],'PSA 10',q[1]])].sort((a,b)=>a[0]<b[0]?1:-1).map(q=>`<tr><td>${d(Date.parse(q[0]))}</td><td>${q[1]}</td><td style="text-align:right">S$${Math.round(q[2]*fx)}</td></tr>`).join('')}</table>`};
 const box=(l,v)=>`<div class="${v>5?'up':v<-5?'down':'flat'}">${l}<b>${v<0?'−':'+'}S$${Math.abs(Math.round(v))}</b></div>`;
 function load(){document.getElementById('upd').textContent='Updating…';fetch('deals.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(D=>{
   document.getElementById('upd').textContent='Last check: '+D.updated;
