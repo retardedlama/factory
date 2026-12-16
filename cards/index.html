@@ -30,7 +30,7 @@ const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const box=(l,v)=>`<div class="${v>5?'up':v<-5?'down':'flat'}">${l}<b>${v<0?'−':'+'}S$${Math.abs(Math.round(v))}</b></div>`;
 fetch('deals.json').then(r=>r.json()).then(D=>{
   document.getElementById('upd').textContent='Last check: '+D.updated;
-  const rows=D.deals.map(x=>{const all=x.price+x.ship+D.rules.psaFee;return{x,a:x.p10*D.fx-all,b:x.p9*D.fx-all}}).sort((m,n)=>n.a-m.a);
+  const rows=D.deals.map(x=>{const all=x.price+x.ship+D.rules.psaFee;return{x,a:x.p10*D.fx-all,b:x.p9*D.fx-all}}).sort((m,n)=>n.a-m.a).slice(0,10).sort((m,n)=>n.x.price-m.x.price);
   document.getElementById('list').innerHTML=rows.map(({x,a,b})=>`<div class="card">
 <div class="nm">${e(x.name)}</div>
 <div class="ph">${x.photos.map(p=>`<img src="${e(p)}" alt="Seller photo">`).join('')}</div>
