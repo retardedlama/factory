@@ -14,7 +14,7 @@
 "price": 600,
 "ship": 2,
 "grader": "PSA",
-"p10": 2265,
+"p10": 2000,
 "p9": 850,
 "gem": 0.6,
 "photos": [
@@ -24,7 +24,10 @@
 "seller": "cleaningup_myroom \u00b7 5.0 (37)",
 "url": "https://www.carousell.sg/p/1445759019",
 "note": "Over your S$500 stretch cap. Comps are from Jul 2026 and may have dropped since.",
-"total": 8
+"total": 8,
+"raw": 800,
+"src": "PriceCharting (via Wargamer) + eBay sold PSA 9",
+"srcUrl": "https://www.pricecharting.com/search-products?q=mega+charizard+x+ex+125&type=prices"
 },
 {
 "name": "Charizard ex SIR 223/197 (each, pair for S$250)",
@@ -32,8 +35,8 @@
 "price": 125,
 "ship": 1,
 "grader": "PSA",
-"p10": 457,
-"p9": 135,
+"p10": 545.71,
+"p9": 104.25,
 "gem": 0.225,
 "photos": [
 "img/chz-f.jpg"
@@ -41,7 +44,10 @@
 "seller": "yorkkay3 \u00b7 5.0 (74)",
 "url": "https://www.carousell.sg/p/1478543354",
 "note": "No back photos. Ask the seller before buying.",
-"total": 1
+"total": 1,
+"raw": 86.3,
+"src": "PriceCharting",
+"srcUrl": "https://www.pricecharting.com/game/pokemon-obsidian-flames/charizard-ex-223"
 },
 {
 "name": "Greninja ex SIR 148/128",
@@ -49,8 +55,8 @@
 "price": 20,
 "ship": 2,
 "grader": "PSA",
-"p10": 230,
-"p9": 61,
+"p10": 229.62,
+"p9": 61.29,
 "gem": 0.3,
 "photos": [
 "img/gre-f.jpg",
@@ -59,7 +65,10 @@
 "seller": "chee3p \u00b7 5.0 (519)",
 "url": "https://www.carousell.sg/p/1476676539",
 "note": "10 rate is a guess (no pop data yet).",
-"total": 2
+"total": 2,
+"raw": 35.53,
+"src": "PokeInvest (eBay sold medians)",
+"srcUrl": "https://www.pokeinvest.io/card/30th-celebration/greninja-ex-148"
 },
 {
 "name": "Galarian Articuno V Alt Art 170/198",
@@ -67,8 +76,8 @@
 "price": 75,
 "ship": 3,
 "grader": "PSA",
-"p10": 200,
-"p9": 73,
+"p10": 192.21,
+"p9": 66.0,
 "gem": 0.53,
 "photos": [
 "img/art-f.jpg",
@@ -77,7 +86,10 @@
 "seller": "ultraloop \u00b7 4.9 (1,646)",
 "url": "https://www.carousell.sg/p/1477711329",
 "note": "About 53% of PSA submissions come back 10.",
-"total": 2
+"total": 2,
+"raw": 58.18,
+"src": "PriceCharting",
+"srcUrl": "https://www.pricecharting.com/game/pokemon-chilling-reign/galarian-articuno-v-170"
 }
 ]
 }
