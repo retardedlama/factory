@@ -27,6 +27,11 @@ p{margin:0}
 .tabs button.on{background:var(--base);color:#fff}
 .tabs button.on .count{background:#fff;color:#000}
 .count{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:#000;color:#fff;font-size:12px;line-height:20px}
+.bh+.item,.bh+label.item{border-top:none}
+.tabs button{white-space:nowrap}
+.count{min-width:18px!important;line-height:18px!important;margin-left:4px!important;font-size:11px!important;padding:0 5px!important}
+.bh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.bh h2{margin:0}
+.btn.sm{height:36px;padding:0 12px;font-size:14px;margin-left:6px}
 .box{border:1px solid #000;border-radius:8px;padding:16px;margin-bottom:14px}
 .money{font-size:36px;font-weight:700;line-height:1.1}
 .token{font:700 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em}
@@ -74,14 +79,14 @@ input:focus,select:focus{outline:none;border-color:var(--base)}
    To connect different phones, paste your Firebase Realtime Database URL here, e.g.
    'https://my-quests-default-rtdb.asia-southeast1.firebasedatabase.app'
    Leave it empty to try the app on one device only (demo mode). */
-const VERSION = '12';   // bump this every time the file changes
+const VERSION = '14';   // bump this every time the file changes
 const DB_URL = 'https://quests-d063d-default-rtdb.asia-southeast1.firebasedatabase.app';
 /* ============================================ */
 
 const $ = id => document.getElementById(id);
 ['quests-demo-db','quests-me','quests-seen','qv2-demo-db','qv2-me','qv2-seen'].forEach(k => localStorage.removeItem(k));   // wipe old accounts
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money = n => 'S$' + Number(n || 0).toFixed(2);
+const money = n => { const v = Math.round(Number(n || 0) * 100) / 100; return `${v} credit${v === 1 ? '' : 's'}`; };   // everything is in credits, no real money
 const newToken = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2600); }
@@ -217,10 +222,9 @@ const walletsOf = c => c?.wallets || {};
 const walletTotal = c => Object.values(walletsOf(c)).reduce((a, b) => a + (b || 0), 0) + (c?.credits || 0);
 function txList(){
   const list = Object.values(txs || {}).sort((a, b) => b.at - a.at).slice(0, 30);
-  if (!list.length) return '<p class="empty">No transactions yet.</p>';
-  return list.map(t => `<div class="item"><div class="grow"><b>${t.amt > 0 ? 'Added' : 'Removed'}</b> · ${esc(t.note)}${t.walletName ? `<div class="muted">${esc(t.walletName)}'s wallet</div>` : ''}
-    <div class="muted">${new Date(t.at).toLocaleString(undefined, {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})}</div></div>
-    <b style="white-space:nowrap">${t.amt > 0 ? '+' : '−'}${money(Math.abs(t.amt))}</b></div>`).join('');
+  if (!list.length) return '<p class="empty">Nothing yet</p>';
+  return list.map(t => `<div class="item"><div class="grow">${esc(t.note)}<div class="muted">${t.walletName ? esc(t.walletName) + ' · ' : ''}${new Date(t.at).toLocaleString(undefined, {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})}</div></div>
+    <b>${t.amt > 0 ? '+' : '−'}${Math.abs(t.amt)}</b></div>`).join('');
 }
 async function review(id, ok){
   const q = quests[id]; if (!q || q.status !== 'submitted') return;
@@ -235,10 +239,10 @@ async function review(id, ok){
 }
 async function payOut(){
   const mine = walletsOf(other)[me] || 0;
-  const a = parseFloat(await ask(`How much cash did you give ${esc(other.name)}? Your wallet for them has ${money(mine)}.`, {okText:'Take out', input:mine || ''})); if (!(a > 0)) return;
+  const a = parseFloat(await ask(`How many credits to take out? ${esc(other.name)} has ${money(mine)} from you.`, {okText:'Take out', input:mine || ''})); if (!(a > 0)) return;
   const c = await db.get('accounts/' + acct.linked), cur = (c.wallets || {})[me] || 0, taken = Math.min(a, cur); if (!taken) return;
-  await db.patch(`accounts/${acct.linked}/wallets`, {[me]: cur - taken}); await addTx(-taken, 'Paid out in cash', me, acct.name);
-  toast(`Took ${money(taken)} out of your wallet for ${other.name}`); load();
+  await db.patch(`accounts/${acct.linked}/wallets`, {[me]: cur - taken}); await addTx(-taken, 'Taken out by ' + acct.name, me, acct.name);
+  toast(`Took ${money(taken)} out of ${other.name}'s wallet`); load();
 }
 
 /* ---------- child actions ---------- */
@@ -264,35 +268,29 @@ async function hideQ(ids){
 const shown = q => !(q.hide || {})[me];
 
 /* ---------- views ---------- */
-const tag = s => `<span class="tag t-${s}">${{open:'To do', submitted:'Waiting', accepted:'Accepted', declined:'Declined'}[s]}</span>`;
+const tag = (s, done) => `<span class="tag t-${s}">${s === 'open' ? (done ? 'Ticked' : 'To do') : {submitted:'Waiting', accepted:'Accepted', declined:'Declined'}[s]}</span>`;
+const sub = q => `+${q.c}${q.from ? ' · ' + esc(q.from) : ''}`;
+const box = (title, inner, right = '') => `<div class="box">${title || right ? `<div class="bh"><h2>${title}</h2>${right}</div>` : ''}${inner}</div>`;
 function tabsBar(list){ return `<div class="tabs">${list.map(([k, l, n]) => `<button class="${tab === k ? 'on' : ''}" onclick="tab='${k}';draw()">${l}${n ? `<span class="count">${n}</span>` : ''}</button>`).join('')}</div>`; }
-function header(){ return `<div class="top"><div><h1>${esc(acct.name)}</h1><div class="muted">${acct.role === 'parent' ? 'Parent' : 'Child'} · token <b>${me}</b> · v${VERSION}</div></div><div class="row" style="gap:14px"><button class="link" onclick="update()">${newVersion ? '<b>Update now</b>' : 'Update'}</button><button class="link" onclick="signOut()">Sign out</button></div></div>`; }
+function header(){ return `<div class="top"><div><h1>${esc(acct.name)}</h1><div class="muted">${acct.role === 'parent' ? 'Parent' : 'Child'}</div></div>
+  <div class="row" style="gap:14px"><button class="link" onclick="update()">${newVersion ? '<b>Update now</b>' : 'Update'}</button><button class="link" onclick="signOut()">Sign out</button></div></div>`; }
 
 function startView(){
   return `<div class="center">
-    <h1>Quests</h1><p class="muted">Make an account. You'll get a token to share.</p>
+    <h1>Quests</h1>
     <input id="name" placeholder="Your name" maxlength="20">
     <button class="btn" onclick="create('parent')">I'm a parent</button>
     <button class="btn line" onclick="create('child')">I'm a child</button>
-    <p class="muted" style="margin-top:20px">Already have a token?</p>
-    <div class="row"><input id="signin" placeholder="Token" maxlength="6" style="text-transform:uppercase"><button class="btn line" onclick="signIn()">Sign in</button></div>
-    ${DB_URL ? '' : '<div class="note">Demo mode: this only works on this device. Add a database URL in the file to connect phones.</div>'}
+    <div class="row" style="margin-top:24px"><input id="signin" placeholder="Have a token? Type it here" maxlength="6" style="text-transform:uppercase"><button class="btn line" onclick="signIn()">Sign in</button></div>
+    ${DB_URL ? '' : '<div class="note">Demo mode: only works on this device.</div>'}
   </div>`;
 }
 
-function kidView(all){
-  const name = esc(other.name), open = all.filter(q => q.status === 'open'), waiting = all.filter(q => q.status === 'submitted');
-  const results = all.filter(q => (q.status === 'accepted' || q.status === 'declined') && shown(q)).sort((a, b) => (b.decided || 0) - (a.decided || 0)).slice(0, 10);
-  const from = q => q.from ? `from ${esc(q.from)}` : '';
-  return `<div class="box"><h2>What ${name} sees</h2>
-    <p class="muted" style="margin-bottom:6px">To do</p>
-    ${open.length ? open.map(q => `<div class="item"><input type="checkbox" class="check" ${q.done ? 'checked' : ''} disabled aria-label="${q.done ? 'Ticked' : 'Not ticked'}">
-      <div class="grow">${esc(q.t)}<div class="muted">${from(q)} · +${q.c} · ${q.done ? `${name} ticked it` : 'not ticked yet'}</div></div>
-      ${!q.by || q.by === me ? `<button class="link" onclick="takeBack('${q.id}')">Take back</button>` : ''}</div>`).join('') : '<p class="empty">Nothing to do.</p>'}
-    ${waiting.length ? `<p class="muted" style="margin:14px 0 6px">Submitted, waiting for a parent</p>${waiting.map(q => `<div class="item"><div class="grow">${esc(q.t)}<div class="muted">${from(q)} · +${q.c}</div></div>${tag('submitted')}</div>`).join('')}` : ''}
-    ${results.length ? `<div class="row" style="justify-content:space-between;margin:14px 0 6px"><span class="muted">Results</span><button class="link" onclick="hideQ([${results.map(q => `'${q.id}'`).join(',')}])">Remove all</button></div>${results.map(q => `<div class="item"><div class="grow">${esc(q.t)}<div class="muted">${from(q)} · ${q.status === 'accepted' ? `Quest accepted · +${q.c}` : `Quest declined${q.retried ? ' · no tries left' : ''}`}</div></div>${tag(q.status)}<button class="x" onclick="hideQ(['${q.id}'])" aria-label="Remove">✕</button></div>`).join('')}` : ''}
-  </div>`;
+/* a quest row; actions differ for parent and child */
+function questRow(q, before = '', after = ''){
+  return `<div class="item"><div class="grow">${esc(q.t)}<div class="muted">${sub(q)}</div></div>${before}${tag(q.status, q.done)}${after}</div>`;
 }
+const finished = q => q.status === 'accepted' || q.status === 'declined';
 /* ---------- wishlist: plain slots with a photo, a name and a price ---------- */
 const camIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.6"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
 const slotPrice = w => w.price ?? (w.sgd ? Math.round(w.sgd * 100) / 100 : null);
@@ -324,7 +322,7 @@ function wishView(canEdit){
   const slot = ([id, w]) => canEdit ? `<div class="slot">
       <label class="photo">${w.img ? `<img src="${esc(w.img)}" alt="">` : camIcon}<input type="file" accept="image/*" hidden onchange="slotPhoto('${id}', this)"></label>
       <input id="n${id}" value="${esc(w.name)}" placeholder="Name" maxlength="40" onchange="slotSet('${id}','name',this.value)">
-      <input value="${slotPrice(w) ?? ''}" placeholder="S$" type="number" inputmode="decimal" min="0" step="0.01" onchange="slotSet('${id}','price',this.value)">
+      <input value="${slotPrice(w) ?? ''}" placeholder="Credits" type="number" inputmode="decimal" min="0" step="1" onchange="slotSet('${id}','price',this.value)">
       <button class="x" onclick="slotDel('${id}')" aria-label="Remove slot">✕</button></div>`
     : `<div class="slot"><div class="photo" style="cursor:default">${w.img ? `<img src="${esc(w.img)}" alt="">` : camIcon}</div>
       <b>${esc(w.name) || '—'}</b><span>${slotPrice(w) != null ? money(slotPrice(w)) : '—'}</span></div>`;
@@ -334,58 +332,55 @@ function wishView(canEdit){
 }
 
 function parentView(){
-  const all = qList(), toReview = all.filter(q => q.status === 'submitted');
+  const all = qList().filter(shown), toReview = all.filter(q => q.status === 'submitted');
   let body = '';
   if (tab === 'quests') {
-    if (!other) body = `<div class="box"><p class="empty">Add your child first. Ask them for their token, then go to the Child tab.</p></div>`;
+    if (!other) body = box('', `<p class="empty">Add your child in the Child tab first.</p>`);
     else {
       const left = waitLeft(), free = acct.free || 0, ok = canSend();
-      body = `<div class="box"><h2>New quest for ${esc(other.name)}</h2>
-      ${draft ? `<input id="dq" value="${esc(draft.t)}" placeholder="Write the quest" maxlength="80" oninput="draft.t=this.value" onkeydown="if(event.key==='Enter')D.send()">
-        <div class="row" style="margin-top:8px"><select onchange="draft.c=+this.value" aria-label="Credits">${[1,2,3,4,5,6,7,8,9,10].map(c => `<option value="${c}" ${c === draft.c ? 'selected' : ''}>+${c} credit${c > 1 ? 's' : ''} (${money(c)})</option>`).join('')}</select>
-        <button class="btn line" onclick="D.cancel()">Cancel</button></div>
-        <button class="btn full" onclick="D.send()">Send to ${esc(other.name)}</button>`
-      : `<button class="btn full" style="margin-top:0" onclick="D.open()" ${ok ? '' : 'disabled'}>+ Add quest</button>`}
-      <p class="muted" style="margin-top:10px">${left && !free ? `Next quest in ${fmtWait(left)}. You can send one quest every 5 minutes.`
-        : free ? `You have ${free} free quest${free > 1 ? 's' : ''} from taking one back.` : 'You can send one quest every 5 minutes.'}</p></div>
-      ${kidView(all)}`;
+      const make = draft ? `<input id="dq" value="${esc(draft.t)}" placeholder="New quest" maxlength="80" oninput="draft.t=this.value" onkeydown="if(event.key==='Enter')D.send()">
+          <div class="row" style="margin-top:8px"><select onchange="draft.c=+this.value" aria-label="Credits">${[1,2,3,4,5,6,7,8,9,10].map(c => `<option value="${c}" ${c === draft.c ? 'selected' : ''}>+${c} credit${c > 1 ? 's' : ''}</option>`).join('')}</select>
+          <button class="btn line" onclick="D.cancel()">Cancel</button><button class="btn" onclick="D.send()">Send</button></div>`
+        : `<button class="btn full" style="margin:0" onclick="D.open()" ${ok ? '' : 'disabled'}>${ok ? '+ New quest' + (left && free ? ` (${free} free)` : '') : 'Next quest in ' + fmtWait(left)}</button>`;
+      const done = all.filter(finished);
+      const list = all.length ? all.slice(0, 25).map(q => questRow(q,
+          q.status === 'open' && (!q.by || q.by === me) ? `<button class="link" onclick="takeBack('${q.id}')">Take back</button>` : '',
+          finished(q) ? `<button class="x" onclick="hideQ(['${q.id}'])" aria-label="Remove">✕</button>` : '')).join('')
+        : '<p class="empty">No quests yet</p>';
+      body = box('', make) + box(esc(other.name) + "'s quests", list, done.length ? `<button class="link" onclick="hideQ([${done.map(q => `'${q.id}'`).join(',')}])">Clear done</button>` : '');
     }
   }
-  if (tab === 'review') body = `<div class="box"><h2>Finished quests to check</h2>
-    ${toReview.length ? toReview.map(q => `<div class="item"><div class="grow"><b>${esc(q.t)}</b><div class="muted">${esc(other?.name)} · +${q.c} credit${q.c > 1 ? 's' : ''}${q.from ? ' · sent by ' + esc(q.from) : ''}</div></div>
-      <button class="btn red" onclick="review('${q.id}',false)">Decline</button><button class="btn green" onclick="review('${q.id}',true)">Accept</button></div>`).join('')
-    : '<p class="empty">Nothing to check right now.</p>'}</div>`;
-  if (tab === 'child') body = other ? `<div class="box"><h2>${esc(other.name)}'s wallet from you</h2><div class="money">${money(walletsOf(other)[me] || 0)}</div><p class="muted">${walletsOf(other)[me] || 0} credits from your quests</p>
-      <button class="btn line full" onclick="payOut()" ${walletsOf(other)[me] ? '' : 'disabled'}>I paid them cash</button></div>
-      ${coParents.map(p => `<div class="box"><h2>${esc(other.name)}'s wallet from ${esc(p.name)}</h2><div class="money">${money(walletsOf(other)[p.token] || 0)}</div><p class="muted">Only ${esc(p.name)} can pay this out</p></div>`).join('')}
-      <div class="box"><h2>Transactions</h2>${txList()}</div>
-      <div class="box"><h2>Family</h2><div class="item"><div class="grow"><b>${esc(other.name)}</b><div class="muted">Child · token ${acct.linked}</div></div><button class="link" onclick="removeChild()">Remove</button></div>
-      <div class="item"><div class="grow"><b>${esc(acct.name)} (you)</b><div class="muted">Parent</div></div></div>
-      ${coParents.map(p => `<div class="item"><div class="grow"><b>${esc(p.name)}</b><div class="muted">Parent</div></div></div>`).join('')}
-      <p class="muted" style="margin-top:8px">${coParents.length + 1 < MAX_PARENTS ? `Up to ${MAX_PARENTS} parents can link to ${esc(other.name)}. The other parent adds token ${acct.linked} in their own app.` : `${esc(other.name)} has ${MAX_PARENTS} parents linked (the max).`}</p></div>`
-    : `<div class="box"><h2>Add your child</h2><p class="muted" style="margin-bottom:10px">Your child makes their own account and tells you their token.</p>
-      <div class="row"><input id="ct" placeholder="Child's token" maxlength="6" style="text-transform:uppercase"><button class="btn" onclick="addChild()">Add</button></div></div>`;
-  if (tab === 'wish') body = other ? wishView(false) : `<div class="box"><p class="empty">Add your child first.</p></div>`;
+  if (tab === 'review') body = box('To check', toReview.length ? toReview.map(q => `<div class="item"><div class="grow">${esc(q.t)}<div class="muted">${sub(q)}</div></div>
+      <button class="btn red sm" onclick="review('${q.id}',false)">Decline</button><button class="btn sm" onclick="review('${q.id}',true)">Accept</button></div>`).join('')
+    : '<p class="empty">Nothing to check</p>');
+  if (tab === 'child') body = other ? box('Wallet', `<div class="money">${money(walletsOf(other)[me] || 0)}</div><p class="muted">${esc(other.name)} has from you</p>
+        ${coParents.map(p => `<div class="item"><span class="grow">From ${esc(p.name)}</span><b>${money(walletsOf(other)[p.token] || 0)}</b></div>`).join('')}
+        <button class="btn line full" onclick="payOut()" ${walletsOf(other)[me] ? '' : 'disabled'}>Take out credits</button>`)
+      + box('History', txList())
+      + box('Family', `<div class="item"><div class="grow"><b>${esc(other.name)}</b><div class="muted">Token ${acct.linked}</div></div><button class="link" onclick="removeChild()">Remove</button></div>
+        <div class="item"><span class="grow">${esc(acct.name)} (you)</span></div>
+        ${coParents.map(p => `<div class="item"><span class="grow">${esc(p.name)}</span></div>`).join('')}
+        ${coParents.length + 1 < MAX_PARENTS ? `<p class="muted" style="margin-top:8px">Another parent can add token ${acct.linked}</p>` : ''}`)
+    : box('Add your child', `<div class="row"><input id="ct" placeholder="Child's token" maxlength="6" style="text-transform:uppercase"><button class="btn" onclick="addChild()">Add</button></div>`);
+  if (tab === 'wish') body = other ? wishView(false) : box('', `<p class="empty">Add your child first.</p>`);
   return header() + tabsBar([['quests', 'Quests'], ['review', 'Review', toReview.length], ['child', 'Child'], ['wish', 'Wishlist']]) + body;
 }
 
 function childView(){
-  const all = qList(), open = all.filter(q => q.status === 'open'), waiting = all.filter(q => q.status === 'submitted');
-  const results = all.filter(q => (q.status === 'accepted' || q.status === 'declined') && shown(q)).sort((a, b) => (b.decided || 0) - (a.decided || 0));
+  const all = qList(), open = all.filter(q => q.status === 'open'), done = all.filter(q => q.status !== 'open' && shown(q));
   let body = '';
-  if (!hasParent()) body = `<div class="box"><h2>Give your parent this token</h2><div class="token">${me}</div><p class="muted" style="margin-top:6px">When they add it, your quests show up here.</p></div>`;
-  else if (tab === 'quests') body = `<div class="box"><h2>To do</h2>
-      ${open.length ? open.map(q => `<label class="item"><input type="checkbox" class="check" ${q.done ? 'checked' : ''} onchange="tick('${q.id}',this.checked)"><span class="grow">${esc(q.t)}${q.from ? `<div class="muted">from ${esc(q.from)}</div>` : ''}</span><span class="muted">+${q.c}</span></label>`).join('')
-        + `<button class="btn green full" onclick="submit()" ${open.some(q => q.done) ? '' : 'disabled'}>Submit ticked quests</button>` : '<p class="empty">No quests right now.</p>'}</div>
-    ${waiting.length ? `<div class="box"><h2>Waiting for ${esc(parentNames())}</h2>${waiting.map(q => `<div class="item"><span class="grow">${esc(q.t)}</span>${tag('submitted')}</div>`).join('')}</div>` : ''}
-    ${results.length ? `<div class="box"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Results</h2><button class="link" onclick="hideQ([${results.slice(0, 10).map(q => `'${q.id}'`).join(',')}])">Remove all</button></div>${results.slice(0, 10).map(q => `<div class="item"><div class="grow">${esc(q.t)}<div class="muted">${q.status === 'accepted' ? `Quest accepted · +${q.c} credit${q.c > 1 ? "s" : ""}` : (q.retried ? 'Quest declined · no tries left' : 'Quest declined · 1 try left')}</div></div>
-      ${q.status === 'declined' && !q.retried ? `<button class="link" onclick="retry('${q.id}')">Try again</button>` : ''}${tag(q.status)}<button class="x" onclick="hideQ(['${q.id}'])" aria-label="Remove">✕</button></div>`).join('')}</div>` : ''}`;
+  if (!hasParent()) body = box('Your token', `<div class="token">${me}</div><p class="muted" style="margin-top:6px">Give this to your parent</p>`);
+  else if (tab === 'quests') body = box('To do', open.length ? open.map(q => `<label class="item"><input type="checkbox" class="check" ${q.done ? 'checked' : ''} onchange="tick('${q.id}',this.checked)"><div class="grow">${esc(q.t)}<div class="muted">${sub(q)}</div></div></label>`).join('')
+        + `<button class="btn full" onclick="submit()" ${open.some(q => q.done) ? '' : 'disabled'}>Submit</button>` : '<p class="empty">No quests right now</p>')
+    + (done.length ? box('Done', done.slice(0, 15).map(q => `<div class="item"><div class="grow">${esc(q.t)}<div class="muted">${q.status === 'declined' ? (q.retried ? 'No tries left' : '1 try left') : sub(q)}</div></div>
+        ${q.status === 'declined' && !q.retried ? `<button class="link" onclick="retry('${q.id}')">Try again</button>` : ''}${tag(q.status)}
+        ${finished(q) ? `<button class="x" onclick="hideQ(['${q.id}'])" aria-label="Remove">✕</button>` : ''}</div>`).join(''),
+        done.some(finished) ? `<button class="link" onclick="hideQ([${done.filter(finished).map(q => `'${q.id}'`).join(',')}])">Clear</button>` : '') : '');
   else if (tab === 'wish') body = wishView(true);
-  else body = `<div class="box"><h2>My wallets</h2><div class="money">${money(walletTotal(acct))}</div><p class="muted">Total · 1 credit = S$1</p>
-      ${parents.map(p => `<div class="item"><span class="grow"><b>From ${esc(p.name)}</b></span><b>${money(walletsOf(acct)[p.token] || 0)}</b></div>`).join('')}</div>
-    <div class="box"><h2>Transactions</h2>${txList()}</div>
-    <div class="box"><h2>My parents</h2>${parents.map(p => `<div class="item"><span class="grow"><b>${esc(p.name)}</b></span></div>`).join('')}
-      <p class="muted" style="margin-top:8px">${parents.length < MAX_PARENTS ? `You can link up to ${MAX_PARENTS} parents. Give the other one your token: <b>${me}</b>` : `${MAX_PARENTS} parents linked (the max).`}</p></div>`;
+  else body = box('Wallet', `<div class="money">${money(walletTotal(acct))}</div>
+        ${parents.length > 1 ? parents.map(p => `<div class="item"><span class="grow">From ${esc(p.name)}</span><b>${money(walletsOf(acct)[p.token] || 0)}</b></div>`).join('') : ''}`)
+    + box('History', txList())
+    + (parents.length < MAX_PARENTS ? `<p class="muted" style="text-align:center">Your token: <b>${me}</b></p>` : '');
   return header() + (hasParent() ? tabsBar([['quests', 'Quests', open.length], ['wallet', 'Wallet'], ['wish', 'Wishlist']]) : '') + body;
 }
 
