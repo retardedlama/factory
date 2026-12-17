@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-16 22:05 SGT",
+"updated": "2026-12-17 10:20 SGT",
 "fx": 1.29,
 "rules": {
 "cap": 300,
@@ -240,5 +240,20 @@
 "type": "single"
 }
 ],
-"sealed": []
+"sealed": [
+{
+"name": "30th Celebration Elite Trainer Box (English, shrink-wrapped)",
+"price": 130,
+"ship": 2,
+"market": 159.99,
+"photos": [
+"img/s30-1.jpg"
+],
+"url": "https://www.carousell.sg/p/1479529841",
+"seller": ".junhan. \u00b7 5.0 (27)",
+"note": "Market value is the US eBay sold median. In Singapore S$130 is about normal, so the profit needs a US buyer (minus shipping).",
+"src": "eBay US sold median",
+"srcUrl": "https://billsarchive.com/articles/pokemon-etb-prices-us-tracker.html"
+}
+]
 }
