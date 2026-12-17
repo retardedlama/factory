@@ -57,7 +57,8 @@
 2000
 ]
 ]
-}
+},
+"type": "single"
 },
 {
 "name": "Charizard ex SIR 223/197 (each, pair for S$250)",
@@ -115,7 +116,8 @@
 545.71
 ]
 ]
-}
+},
+"type": "single"
 },
 {
 "name": "Greninja ex SIR 148/128",
@@ -166,7 +168,8 @@
 229.62
 ]
 ]
-}
+},
+"type": "single"
 },
 {
 "name": "Galarian Articuno V Alt Art 170/198",
@@ -233,7 +236,9 @@
 192.21
 ]
 ]
+},
+"type": "single"
 }
-}
-]
+],
+"sealed": []
 }

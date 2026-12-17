@@ -6,6 +6,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#fff;color:#000;font:16px/1.4 system-ui,-apple-system,sans-serif}
 main{max-width:640px;margin:auto;padding:16px}
+h2{font-size:20px;margin:18px 0 8px;border-bottom:2px solid #000;padding-bottom:4px}
 h1{font-size:26px;margin:6px 0 2px}
 .sub{font-size:13px;margin:0 0 14px}
 .card{border:2px solid #000;border-radius:12px;padding:12px;margin-bottom:14px}
@@ -24,7 +25,7 @@ a{display:block;margin-top:10px;text-align:center;line-height:42px;border:2px so
 </style></head><body><main>
 <h1>Card flip finder</h1>
 <p class="sub" id="upd"></p><button id="rf">Update</button>
-<div id="list"></div>
+<h2>Cards</h2><div id="list"></div><h2>Sealed: ETBs, booster boxes, UPCs</h2><div id="sealed"></div>
 <p class="sub">Profit/loss = what it sells for graded, minus price, shipping and about S$65 PSA grading. Green = profit, red = loss, white = about break-even.</p>
 </main>
 <script>
@@ -51,6 +52,11 @@ function load(){document.getElementById('upd').textContent='Updating…';fetch('
 ${x.total>x.photos.length?`<div class="more">${x.total} photos on the listing</div>`:''}
 <div class="grid"><div>Price<b>S$${e(x.price)}</b></div>${box('If PSA 10',a)}${box('If PSA 9',b)}</div>
 <a href="${e(x.url)}">Open on Carousell</a></div>`).join('');
+  const sl=(D.sealed||[]).map(x=>({x,p:x.market*D.fx-x.price-x.ship})).sort((m,n)=>n.p-m.p).slice(0,10).sort((m,n)=>n.x.price-m.x.price);
+  document.getElementById('sealed').innerHTML=sl.length?sl.map(({x,p})=>`<div class="card"><div class="nm">${e(x.name)}</div>
+<div class="ph">${(x.photos||[]).map(q=>`<img src="${e(q)}" alt="Seller photo">`).join('')}</div>
+<div class="grid"><div>Price<b>S$${e(x.price)}</b></div><div>Market value<b>S$${Math.round(x.market*D.fx)}</b></div>${box('Profit / loss',p)}</div>
+<a href="${e(x.url)}">Open on Carousell</a></div>`).join(''):'<p class="sub">No sealed deals below market right now. The hourly check looks for these too.</p>';
 }).catch(()=>{document.getElementById('upd').textContent='Could not load the list.'})}
 document.getElementById('rf').onclick=load;load();
 }
