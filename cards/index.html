@@ -52,10 +52,10 @@ function load(){document.getElementById('upd').textContent='Updating…';fetch('
 ${x.total>x.photos.length?`<div class="more">${x.total} photos on the listing</div>`:''}
 <div class="grid"><div>Price<b>S$${e(x.price)}</b></div>${box('If PSA 10',a)}${box('If PSA 9',b)}</div>
 <a href="${e(x.url)}">Open on Carousell</a></div>`).join('');
-  const sl=(D.sealed||[]).map(x=>({x,p:x.market*D.fx-x.price-x.ship})).sort((m,n)=>n.p-m.p).slice(0,10).sort((m,n)=>n.x.price-m.x.price);
+  const sl=(D.sealed||[]).map(x=>({x,p:x.market*D.fx-x.price})).sort((m,n)=>n.p-m.p).slice(0,10).sort((m,n)=>n.x.price-m.x.price);
   document.getElementById('sealed').innerHTML=sl.length?sl.map(({x,p})=>`<div class="card"><div class="nm">${e(x.name)}</div>
 <div class="ph">${(x.photos||[]).map(q=>`<img src="${e(q)}" alt="Seller photo">`).join('')}</div>
-<div class="grid"><div>Price<b>S$${e(x.price)}</b></div><div>Market value<b>S$${Math.round(x.market*D.fx)}</b></div>${box('Profit / loss',p)}</div>
+<div class="grid"><div>Price<b>S$${e(x.price)}</b></div><div>Average<b>S$${Math.round(x.market*D.fx)}</b></div><div class="${p>5?'up':p<-5?'down':'flat'}">${p>=0?'Cheaper by':'Pricier by'}<b>${Math.abs(Math.round(p/(x.market*D.fx)*100))}%</b></div></div>
 <a href="${e(x.url)}">Open on Carousell</a></div>`).join(''):'<p class="sub">None yet.</p>';
 }).catch(()=>{document.getElementById('upd').textContent='Could not load the list.'})}
 document.getElementById('rf').onclick=load;
