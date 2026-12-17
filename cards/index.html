@@ -56,7 +56,7 @@ ${x.total>x.photos.length?`<div class="more">${x.total} photos on the listing</d
   document.getElementById('sealed').innerHTML=sl.length?sl.map(({x,p})=>`<div class="card"><div class="nm">${e(x.name)}</div>
 <div class="ph">${(x.photos||[]).map(q=>`<img src="${e(q)}" alt="Seller photo">`).join('')}</div>
 <div class="grid"><div>Price<b>S$${e(x.price)}</b></div><div>Market value<b>S$${Math.round(x.market*D.fx)}</b></div>${box('Profit / loss',p)}</div>
-<a href="${e(x.url)}">Open on Carousell</a></div>`).join(''):'<p class="sub">No sealed deals below market right now. The hourly check looks for these too.</p>';
+<a href="${e(x.url)}">Open on Carousell</a></div>`).join(''):'<p class="sub">None yet.</p>';
 }).catch(()=>{document.getElementById('upd').textContent='Could not load the list.'})}
 document.getElementById('rf').onclick=load;
 const ta=document.getElementById('ta'),tb=document.getElementById('tb'),sw=n=>{ta.classList.toggle('on',!n);tb.classList.toggle('on',n);document.getElementById('list').hidden=n;document.getElementById('sealed').hidden=!n};ta.onclick=()=>sw(false);tb.onclick=()=>sw(true);load();
