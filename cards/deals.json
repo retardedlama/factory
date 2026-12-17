@@ -1,259 +1,287 @@
 {
-"updated": "2026-12-17 10:20 SGT",
-"fx": 1.29,
-"rules": {
-"cap": 300,
-"stretch": 500,
-"psaFee": 65,
-"cgcFee": 45
-},
-"deals": [
-{
-"name": "Mega Charizard X ex SIR 125/094",
-"set": "Phantasmal Flames",
-"price": 600,
-"ship": 2,
-"grader": "PSA",
-"p10": 2000,
-"p9": 850,
-"gem": 0.6,
-"photos": [
-"img/chx-f.jpg",
-"img/chx-b.jpg"
-],
-"seller": "cleaningup_myroom \u00b7 5.0 (37)",
-"url": "https://www.carousell.sg/p/1445759019",
-"note": "Over your S$500 stretch cap. Comps are from Jul 2026 and may have dropped since.",
-"total": 8,
-"raw": 800,
-"src": "PriceCharting (via Wargamer) + eBay sold PSA 9",
-"srcUrl": "https://www.pricecharting.com/search-products?q=mega+charizard+x+ex+125&type=prices",
-"hist": {
-"raw": [
-[
-"2025-12-15",
-564.97
-],
-[
-"2026-06-18",
-878.51
-],
-[
-"2026-08-07",
-774.79
-],
-[
-"2026-12-16",
-800
-]
-],
-"p10": [
-[
-"2026-07-25",
-2265
-],
-[
-"2026-12-16",
-2000
-]
-]
-},
-"type": "single"
-},
-{
-"name": "Charizard ex SIR 223/197 (each, pair for S$250)",
-"set": "Obsidian Flames",
-"price": 125,
-"ship": 1,
-"grader": "PSA",
-"p10": 545.71,
-"p9": 104.25,
-"gem": 0.225,
-"photos": [
-"img/chz-f.jpg"
-],
-"seller": "yorkkay3 \u00b7 5.0 (74)",
-"url": "https://www.carousell.sg/p/1478543354",
-"note": "No back photos. Ask the seller before buying.",
-"total": 1,
-"raw": 86.3,
-"src": "PriceCharting",
-"srcUrl": "https://www.pricecharting.com/game/pokemon-obsidian-flames/charizard-ex-223",
-"hist": {
-"raw": [
-[
-"2025-10-06",
-100
-],
-[
-"2025-11-19",
-71.65
-],
-[
-"2026-01-08",
-74.99
-],
-[
-"2026-06-18",
-134.69
-],
-[
-"2026-12-16",
-86.3
-]
-],
-"p10": [
-[
-"2025-04-24",
-320
-],
-[
-"2026-01-09",
-425
-],
-[
-"2026-12-16",
-545.71
-]
-]
-},
-"type": "single"
-},
-{
-"name": "Greninja ex SIR 148/128",
-"set": "30th Celebration",
-"price": 20,
-"ship": 2,
-"grader": "PSA",
-"p10": 229.62,
-"p9": 61.29,
-"gem": 0.3,
-"photos": [
-"img/gre-f.jpg",
-"img/gre-b.jpg"
-],
-"seller": "chee3p \u00b7 5.0 (519)",
-"url": "https://www.carousell.sg/p/1476676539",
-"note": "10 rate is a guess (no pop data yet).",
-"total": 2,
-"raw": 35.53,
-"src": "PokeInvest (eBay sold medians)",
-"srcUrl": "https://www.pokeinvest.io/card/30th-celebration/greninja-ex-148",
-"hist": {
-"raw": [
-[
-"2026-09-16",
-149
-],
-[
-"2026-10-04",
-24.32
-],
-[
-"2026-10-08",
-21.7
-],
-[
-"2026-11-11",
-14.51
-],
-[
-"2026-12-16",
-35.53
-]
-],
-"p10": [
-[
-"2026-12-16",
-229.62
-]
-]
-},
-"type": "single"
-},
-{
-"name": "Galarian Articuno V Alt Art 170/198",
-"set": "Chilling Reign",
-"price": 75,
-"ship": 3,
-"grader": "PSA",
-"p10": 192.21,
-"p9": 66.0,
-"gem": 0.53,
-"photos": [
-"img/art-f.jpg",
-"img/art-b.jpg"
-],
-"seller": "ultraloop \u00b7 4.9 (1,646)",
-"url": "https://www.carousell.sg/p/1477711329",
-"note": "About 53% of PSA submissions come back 10.",
-"total": 2,
-"raw": 58.18,
-"src": "PriceCharting",
-"srcUrl": "https://www.pricecharting.com/game/pokemon-chilling-reign/galarian-articuno-v-170",
-"hist": {
-"raw": [
-[
-"2025-04-28",
-43
-],
-[
-"2026-05-11",
-55.6
-],
-[
-"2026-10-14",
-70
-],
-[
-"2026-11-20",
-57
-],
-[
-"2026-12-12",
-58.18
-]
-],
-"p10": [
-[
-"2025-06-10",
-150
-],
-[
-"2026-05-11",
-175
-],
-[
-"2026-10-14",
-202
-],
-[
-"2026-11-20",
-200
-],
-[
-"2026-12-12",
-192.21
-]
-]
-},
-"type": "single"
-}
-],
-"sealed": [
-{
-"name": "30th Celebration Elite Trainer Box (English, shrink-wrapped)",
-"price": 130,
-"ship": 2,
-"market": 159.99,
-"photos": [
-"img/s30-1.jpg"
-],
-"url": "https://www.carousell.sg/p/1479529841",
-"seller": ".junhan. \u00b7 5.0 (27)",
-"note": "Market value is the US eBay sold median. In Singapore S$130 is about normal, so the profit needs a US buyer (minus shipping).",
-"src": "eBay US sold median",
-"srcUrl": "https://billsarchive.com/articles/pokemon-etb-prices-us-tracker.html"
-}
-]
+ "updated": "2026-12-17 10:20 SGT",
+ "fx": 1.29,
+ "rules": {
+  "cap": 300,
+  "stretch": 500,
+  "psaFee": 65,
+  "cgcFee": 45
+ },
+ "deals": [
+  {
+   "name": "Mega Charizard X ex SIR 125/094",
+   "set": "Phantasmal Flames",
+   "price": 600,
+   "ship": 2,
+   "grader": "PSA",
+   "p10": 2000,
+   "p9": 850,
+   "gem": 0.6,
+   "photos": [
+    "img/chx-f.jpg",
+    "img/chx-b.jpg"
+   ],
+   "seller": "cleaningup_myroom · 5.0 (37)",
+   "url": "https://www.carousell.sg/p/1445759019",
+   "note": "Over your S$500 stretch cap. Comps are from Jul 2026 and may have dropped since.",
+   "total": 8,
+   "raw": 800,
+   "src": "PriceCharting (via Wargamer) + eBay sold PSA 9",
+   "srcUrl": "https://www.pricecharting.com/search-products?q=mega+charizard+x+ex+125&type=prices",
+   "hist": {
+    "raw": [
+     [
+      "2025-12-15",
+      564.97
+     ],
+     [
+      "2026-06-18",
+      878.51
+     ],
+     [
+      "2026-08-07",
+      774.79
+     ],
+     [
+      "2026-12-16",
+      800
+     ]
+    ],
+    "p10": [
+     [
+      "2026-07-25",
+      2265
+     ],
+     [
+      "2026-12-16",
+      2000
+     ]
+    ]
+   },
+   "type": "single"
+  },
+  {
+   "name": "Charizard ex SIR 223/197 (each, pair for S$250)",
+   "set": "Obsidian Flames",
+   "price": 125,
+   "ship": 1,
+   "grader": "PSA",
+   "p10": 545.71,
+   "p9": 104.25,
+   "gem": 0.225,
+   "photos": [
+    "img/chz-f.jpg"
+   ],
+   "seller": "yorkkay3 · 5.0 (74)",
+   "url": "https://www.carousell.sg/p/1478543354",
+   "note": "No back photos. Ask the seller before buying.",
+   "total": 1,
+   "raw": 86.3,
+   "src": "PriceCharting",
+   "srcUrl": "https://www.pricecharting.com/game/pokemon-obsidian-flames/charizard-ex-223",
+   "hist": {
+    "raw": [
+     [
+      "2025-10-06",
+      100
+     ],
+     [
+      "2025-11-19",
+      71.65
+     ],
+     [
+      "2026-01-08",
+      74.99
+     ],
+     [
+      "2026-06-18",
+      134.69
+     ],
+     [
+      "2026-12-16",
+      86.3
+     ]
+    ],
+    "p10": [
+     [
+      "2025-04-24",
+      320
+     ],
+     [
+      "2026-01-09",
+      425
+     ],
+     [
+      "2026-12-16",
+      545.71
+     ]
+    ]
+   },
+   "type": "single"
+  },
+  {
+   "name": "Greninja ex SIR 148/128",
+   "set": "30th Celebration",
+   "price": 20,
+   "ship": 2,
+   "grader": "PSA",
+   "p10": 229.62,
+   "p9": 61.29,
+   "gem": 0.3,
+   "photos": [
+    "img/gre-f.jpg",
+    "img/gre-b.jpg"
+   ],
+   "seller": "chee3p · 5.0 (519)",
+   "url": "https://www.carousell.sg/p/1476676539",
+   "note": "10 rate is a guess (no pop data yet).",
+   "total": 2,
+   "raw": 35.53,
+   "src": "PokeInvest (eBay sold medians)",
+   "srcUrl": "https://www.pokeinvest.io/card/30th-celebration/greninja-ex-148",
+   "hist": {
+    "raw": [
+     [
+      "2026-09-16",
+      149
+     ],
+     [
+      "2026-10-04",
+      24.32
+     ],
+     [
+      "2026-10-08",
+      21.7
+     ],
+     [
+      "2026-11-11",
+      14.51
+     ],
+     [
+      "2026-12-16",
+      35.53
+     ]
+    ],
+    "p10": [
+     [
+      "2026-12-16",
+      229.62
+     ]
+    ]
+   },
+   "type": "single"
+  },
+  {
+   "name": "Galarian Articuno V Alt Art 170/198",
+   "set": "Chilling Reign",
+   "price": 75,
+   "ship": 3,
+   "grader": "PSA",
+   "p10": 192.21,
+   "p9": 66.0,
+   "gem": 0.53,
+   "photos": [
+    "img/art-f.jpg",
+    "img/art-b.jpg"
+   ],
+   "seller": "ultraloop · 4.9 (1,646)",
+   "url": "https://www.carousell.sg/p/1477711329",
+   "note": "About 53% of PSA submissions come back 10.",
+   "total": 2,
+   "raw": 58.18,
+   "src": "PriceCharting",
+   "srcUrl": "https://www.pricecharting.com/game/pokemon-chilling-reign/galarian-articuno-v-170",
+   "hist": {
+    "raw": [
+     [
+      "2025-04-28",
+      43
+     ],
+     [
+      "2026-05-11",
+      55.6
+     ],
+     [
+      "2026-10-14",
+      70
+     ],
+     [
+      "2026-11-20",
+      57
+     ],
+     [
+      "2026-12-12",
+      58.18
+     ]
+    ],
+    "p10": [
+     [
+      "2025-06-10",
+      150
+     ],
+     [
+      "2026-05-11",
+      175
+     ],
+     [
+      "2026-10-14",
+      202
+     ],
+     [
+      "2026-11-20",
+      200
+     ],
+     [
+      "2026-12-12",
+      192.21
+     ]
+    ]
+   },
+   "type": "single"
+  }
+ ],
+ "sealed": [
+  {
+   "name": "30th Celebration Elite Trainer Box (English, shrink-wrapped)",
+   "price": 130,
+   "ship": 2,
+   "market": 159.99,
+   "photos": [
+    "img/s30-1.jpg"
+   ],
+   "url": "https://www.carousell.sg/p/1479529841",
+   "seller": ".junhan. · 5.0 (27)",
+   "note": "Market value is the US eBay sold median. In Singapore S$130 is about normal, so the profit needs a US buyer (minus shipping).",
+   "src": "eBay US sold median",
+   "srcUrl": "https://billsarchive.com/articles/pokemon-etb-prices-us-tracker.html"
+  },
+  {
+   "name": "Champion's Path Elite Trainer Box (English, shrink-wrapped)",
+   "price": 230,
+   "ship": 2,
+   "market": 209,
+   "photos": [
+    "img/cp-1.jpg"
+   ],
+   "url": "https://www.carousell.sg/p/1479580533",
+   "seller": "epicfish.c2fe1a · 5.0 (80)",
+   "note": "Seller notes minor corner wear, no tears. About 15% under the US market price.",
+   "src": "TCGIndex (eBay sold)",
+   "srcUrl": "https://tcgindex.io/pokemon/card/pokemon-champion-s-path-champion-s-path-elite-trainer-box"
+  },
+  {
+   "name": "Delta Reign Pokémon Center Elite Trainer Box (English)",
+   "price": 135,
+   "ship": 0,
+   "market": 140.69,
+   "photos": [
+    "img/drpc-1.jpg"
+   ],
+   "url": "https://www.carousell.sg/p/1479600446",
+   "seller": "beastmodenow17 · 5.0 (22)",
+   "note": "No shrink wrap (Pokémon Center removes it), seller says it's unopened. Market estimates for this box vary widely (US$140–380). Meet-up only, Bedok.",
+   "src": "The Hobby Bin (TCGplayer)",
+   "srcUrl": "https://thehobbybin.com/products/delta-reign-pokemon-center-elite-trainer-box-exclusive"
+  }
+ ]
 }
