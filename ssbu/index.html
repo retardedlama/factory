@@ -34,7 +34,7 @@ svg.f{display:block;width:100%;height:100%;fill:none;stroke:var(--soft);stroke-w
 #none{padding:40px 0;color:var(--soft)}
 </style>
 <header><div class="w top"><h1>Pick your fighter</h1><input id="q" type="search" placeholder="Search fighters" aria-label="Search fighters" autocomplete="off"></div></header>
-<div class="w"><div id="grid"></div><p id="none" hidden>No fighter matches that search.</p><p style="color:var(--soft);font-size:14px;margin:0;padding-bottom:40px">Combos from SmashWiki, Game8, Dragdown, Smashboards and other guides, except ones marked not checked yet. Fighter pictures from Dr. Frenzy Light and clips from JayoticGaming, Sersun, Poppt1, NotBae, IzAwSmash, Dr. Frenzy Light, Swiggy Kong, Macman, Demise, PushBlock and elijmin on YouTube.</p></div>
+<div class="w"><div id="grid"></div><p id="none" hidden>No fighter matches that search.</p><p style="color:var(--soft);font-size:14px;margin:0;padding-bottom:40px">Combos from SmashWiki, Game8, Dragdown, Smashboards and other guides, except ones marked not checked yet. Fighter pictures from Dr. Frenzy Light and clips from JayoticGaming, Sersun, Poppt1, NotBae, IzAwSmash, Dr. Frenzy Light, Swiggy Kong, Macman, Demise, PushBlock, elijmin, Mad Ice King and Skuxxed on YouTube.</p></div>
 </main>
 
 <main id="fighter" hidden>
@@ -790,14 +790,16 @@ const combos={
   ["string", "Galaxian → forward air → catch Galaxian → throw Galaxian", ""]
 ],
 "Robin":[
-  ["combo", "Arcfire → Levin Sword forward air", "High", "kill"],
-  ["combo", "Arcfire → Levin Sword up air", "High", "kill"],
-  ["combo", "Arcfire → Levin Sword back air", "High", "kill"],
-  ["combo", "Thunder → dash attack", "High", "kill"],
-  ["combo", "Down throw → forward air", "Low", "unchecked"],
-  ["combo", "Down throw → up air", "Low", "unchecked"],
-  ["combo", "Arcfire → grab", "", "unchecked"],
-  ["combo", "Arcfire → dash attack", "", "unchecked"]
+  ["combo", "Levin forward air → Levin forward air → Levin neutral air", "Low–mid", "", ["iXhkZbD7FZU", 46, 64]],
+  ["combo", "Levin forward air → Bronze forward air → Bronze neutral air", "Low–mid", "", ["iXhkZbD7FZU", 60, 72]],
+  ["combo", "Down throw → neutral air", "10% to mid", "", ["iXhkZbD7FZU", 72, 87]],
+  ["combo", "Down throw → up tilt", "0–10%", "", ["iXhkZbD7FZU", 85, 96]],
+  ["combo", "Arcfire → full damage combo", "Low–mid", "", ["iXhkZbD7FZU", 107, 127]],
+  ["combo", "Thunder → dash attack", "Any", "", ["iXhkZbD7FZU", 128, 145]],
+  ["combo", "Arcthunder → Thunder → Levin neutral air", "Low–mid", "", ["iXhkZbD7FZU", 146, 166]],
+  ["combo", "Arcfire → Levin up air", "Mid–high", "kill", ["iXhkZbD7FZU", 174, 188]],
+  ["combo", "Arcfire → Levin up smash", "High", "kill", ["iXhkZbD7FZU", 187, 200]],
+  ["combo", "Discarded tome → Thoron", "High", "kill", ["iXhkZbD7FZU", 221, 241]]
 ],
 "Shulk":[
   ["combo", "Buster: down throw → kill follow-up", "High", "kill", ["Gb6c9ufzqhs", 32, 46]],
@@ -927,24 +929,32 @@ const combos={
   ["string", "Neutral air (onto platform) → up smash", "", "kill", ["QLSL0cpd9jU", 808, 821]]
 ],
 "Simon":[
-  ["combo", "Holy Water → forward smash", "High", "kill"],
-  ["combo", "Late down air → Uppercut", "High", "kill"],
-  ["combo", "Late Cross → up smash", "High", "kill"],
-  ["combo", "Holy Water → dash attack", "", "unchecked"],
-  ["combo", "Holy Water → grab", "", "unchecked"],
-  ["combo", "Holy Water → up special", "", "unchecked"],
-  ["combo", "Cross → dash attack", "", "unchecked"],
-  ["string", "Cross → neutral air → grab → up throw → up air", "Low", "unchecked"]
+  ["combo", "Up tilt → up tilt → up air or up smash", "Mid", "", ["xwpoj73Spy4", 141, 152]],
+  ["combo", "Neutral air (fast fall) → grab, jab, dash attack or down tilt", "Low–mid", "", ["xwpoj73Spy4", 341, 353]],
+  ["combo", "Down air → forward air", "Any", "", ["xwpoj73Spy4", 353, 362]],
+  ["combo", "Down throw → dash attack or side smash", "Low", "", ["xwpoj73Spy4", 394, 403]],
+  ["combo", "Down throw → Axe or Cross (tech read)", "Low–mid", "", ["xwpoj73Spy4", 402, 408]],
+  ["combo", "Up throw → up air", "Mid", "", ["xwpoj73Spy4", 406, 413]],
+  ["combo", "Down throw → short hop forward air", "Mid", "", ["xwpoj73Spy4", 410, 417]],
+  ["combo", "Holy Water → grab, Axe, up B or smash attack", "Any", "kill", ["xwpoj73Spy4", 509, 526]],
+  ["combo", "Holy Water → Axe", "Any", "kill", ["xwpoj73Spy4", 582, 590]],
+  ["string", "Cross behind you → up smash as it returns", "", "", ["xwpoj73Spy4", 488, 494]],
+  ["string", "Cross → grab as it returns", "", "", ["xwpoj73Spy4", 493, 501]],
+  ["string", "Cross on the way back → Axe", "", "", ["xwpoj73Spy4", 586, 594]]
 ],
 "Richter":[
-  ["combo", "Holy Water → forward smash", "High", "kill"],
-  ["combo", "Late down air → Uppercut", "High", "kill"],
-  ["combo", "Late Cross → up smash", "High", "kill"],
-  ["combo", "Holy Water → dash attack", "", "unchecked"],
-  ["combo", "Holy Water → grab", "", "unchecked"],
-  ["combo", "Holy Water → up special", "", "unchecked"],
-  ["combo", "Cross → dash attack", "", "unchecked"],
-  ["string", "Cross → neutral air → grab → up throw → up air", "Low", "unchecked"]
+  ["combo", "Up tilt → up tilt → up air or up smash", "Mid", "", ["xwpoj73Spy4", 141, 152]],
+  ["combo", "Neutral air (fast fall) → grab, jab, dash attack or down tilt", "Low–mid", "", ["xwpoj73Spy4", 341, 353]],
+  ["combo", "Down air → forward air", "Any", "", ["xwpoj73Spy4", 353, 362]],
+  ["combo", "Down throw → dash attack or side smash", "Low", "", ["xwpoj73Spy4", 394, 403]],
+  ["combo", "Down throw → Axe or Cross (tech read)", "Low–mid", "", ["xwpoj73Spy4", 402, 408]],
+  ["combo", "Up throw → up air", "Mid", "", ["xwpoj73Spy4", 406, 413]],
+  ["combo", "Down throw → short hop forward air", "Mid", "", ["xwpoj73Spy4", 410, 417]],
+  ["combo", "Holy Water → grab, Axe, up B or smash attack", "Any", "kill", ["xwpoj73Spy4", 509, 526]],
+  ["combo", "Holy Water → Axe", "Any", "kill", ["xwpoj73Spy4", 582, 590]],
+  ["string", "Cross behind you → up smash as it returns", "", "", ["xwpoj73Spy4", 488, 494]],
+  ["string", "Cross → grab as it returns", "", "", ["xwpoj73Spy4", 493, 501]],
+  ["string", "Cross on the way back → Axe", "", "", ["xwpoj73Spy4", 586, 594]]
 ],
 "King K. Rool":[
   ["combo", "Landing forward air → jab or forward tilt", "Low", "", ["c86AKdXnVvg", 12, 21]],
