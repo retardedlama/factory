@@ -34,7 +34,7 @@ svg.f{display:block;width:100%;height:100%;fill:none;stroke:var(--soft);stroke-w
 #none{padding:40px 0;color:var(--soft)}
 </style>
 <header><div class="w top"><h1>Pick your fighter</h1><input id="q" type="search" placeholder="Search fighters" aria-label="Search fighters" autocomplete="off"></div></header>
-<div class="w"><div id="grid"></div><p id="none" hidden>No fighter matches that search.</p><p style="color:var(--soft);font-size:14px;margin:0;padding-bottom:40px">Combos from SmashWiki, Game8, Dragdown, Smashboards and other guides, except ones marked not checked yet. Fighter pictures from Dr. Frenzy Light and clips from JayoticGaming, Sersun, Poppt1, NotBae, IzAwSmash, Dr. Frenzy Light, Swiggy Kong, Macman, Demise and PushBlock on YouTube.</p></div>
+<div class="w"><div id="grid"></div><p id="none" hidden>No fighter matches that search.</p><p style="color:var(--soft);font-size:14px;margin:0;padding-bottom:40px">Combos from SmashWiki, Game8, Dragdown, Smashboards and other guides, except ones marked not checked yet. Fighter pictures from Dr. Frenzy Light and clips from JayoticGaming, Sersun, Poppt1, NotBae, IzAwSmash, Dr. Frenzy Light, Swiggy Kong, Macman, Demise, PushBlock and elijmin on YouTube.</p></div>
 </main>
 
 <main id="fighter" hidden>
@@ -602,14 +602,27 @@ const combos={
   ["combo", "Jab → down tilt", "Low"]
 ],
 "Lucario":[
-  ["combo", "Aura Sphere loop → back air", "High", "kill"],
-  ["combo", "Forward air → back air", "High", "kill"],
-  ["combo", "Down throw → forward air", "Low", "unchecked"],
-  ["combo", "Down throw → up air", "Low", "unchecked"],
-  ["combo", "Forward air → forward air", "Low", "unchecked"],
-  ["combo", "Neutral air → up tilt", "Low", "unchecked"],
-  ["string", "Aura Sphere charge → neutral air → up tilt → up air → up air", "Low", "unchecked"],
-  ["string", "Forward air → forward air → dash attack → up air", "Low", "unchecked"]
+  ["combo", "Aura Sphere charge → shield cancel → kill move", "Mid–high", "kill", ["HWVMCJsb60A", 278, 304]],
+  ["combo", "Aura Sphere charge → grab or Force Palm (on shield)", "Any", "", ["HWVMCJsb60A", 319, 329]],
+  ["combo", "Aura Sphere charge → up smash", "High", "kill", ["HWVMCJsb60A", 935, 954]],
+  ["combo", "Up tilt → up tilt → forward air", "Low", "", ["HWVMCJsb60A", 776, 785]],
+  ["combo", "Up tilt → pivot grab", "Low–mid", "", ["HWVMCJsb60A", 784, 790]],
+  ["combo", "Up tilt → up air", "High", "kill", ["HWVMCJsb60A", 788, 806]],
+  ["combo", "Down tilt → grab, dash attack or aerial", "Low", "", ["HWVMCJsb60A", 823, 832]],
+  ["combo", "Down tilt → aerial or late dash attack", "Mid", "", ["HWVMCJsb60A", 831, 841]],
+  ["combo", "Landing neutral air → forward tilt", "Any", "", ["HWVMCJsb60A", 732, 739]],
+  ["combo", "Landing neutral air → forward smash", "High", "kill", ["HWVMCJsb60A", 904, 911]],
+  ["combo", "Neutral air → down smash", "Mid–high", "kill", ["HWVMCJsb60A", 959, 969]],
+  ["combo", "Landing neutral air → tilt or grab", "Low", "", ["HWVMCJsb60A", 1037, 1044]],
+  ["combo", "Landing neutral air (2nd hit) → tilt, aerial or grab", "Mid–high", "", ["HWVMCJsb60A", 1041, 1050]],
+  ["combo", "Forward air → forward air", "Low–mid", "", ["HWVMCJsb60A", 1074, 1086]],
+  ["combo", "Up air or down tilt → back air", "High", "kill", ["HWVMCJsb60A", 1134, 1143]],
+  ["combo", "Landing up air → up tilt, neutral air or pivot grab", "Low", "", ["HWVMCJsb60A", 1167, 1175]],
+  ["combo", "Late up air → rising up air", "Mid–high", "kill", ["HWVMCJsb60A", 1173, 1182]],
+  ["combo", "Up throw → neutral air, up air or forward air", "Low–mid", "", ["HWVMCJsb60A", 1299, 1318]],
+  ["combo", "Down throw → forward air string", "Low", "", ["HWVMCJsb60A", 1321, 1335]],
+  ["combo", "Down air → dash attack", "Low", "", ["HWVMCJsb60A", 1248, 1259]],
+  ["string", "Forward air → forward air (across the stage)", "", "", ["HWVMCJsb60A", 1079, 1091]]
 ],
 "R.O.B.":[
   ["combo", "Landing neutral air → forward air", "Low", "", ["HymZUcD80pw", 12, 19]],
@@ -737,14 +750,11 @@ const combos={
   ["combo", "Landing forward air → aerial Hero's Spin (up B)", "High", "kill", ["cIJc_JBQADI", 509, 528]]
 ],
 "Mii Gunner":[
-  ["combo", "Flame Pillar → full Charge Blast", "High", "kill"],
-  ["combo", "Grenade Launch → any strong move", "High", "kill"],
-  ["combo", "Down throw → forward air", "Low", "unchecked"],
-  ["string", "Neutral air → up tilt → up air → up air", "Low", "unchecked"],
-  ["string", "Down throw → forward air → forward air → neutral air", "Low", "unchecked"],
-  ["string", "Laser → grab → down throw → forward air", "Low", "unchecked"],
-  ["string", "Up air → up air → land on platform → up air", "Mid", "unchecked"],
-  ["string", "Neutral air → grab → up throw → up air", "Low", "unchecked"]
+  ["combo", "Cluster Grenade (on shield) → grab", "Any", "", ["3Om_7_g28BU", 258, 271]],
+  ["combo", "Neutral air → platform tech chase", "Any", "", ["3Om_7_g28BU", 480, 488]],
+  ["combo", "Back throw → laser → laser", "Any", "", ["3Om_7_g28BU", 613, 622]],
+  ["string", "Bomb Drop at ledge → Charge Shot on their getup", "", "", ["3Om_7_g28BU", 494, 509]],
+  ["string", "Bomb Drop at ledge → Cluster Grenade", "", "", ["3Om_7_g28BU", 507, 522]]
 ],
 "Palutena":[
   ["combo", "Neutral air → neutral air → any aerial", "Low", "", ["6w7N3Pn8wNU", 269, 282]],
@@ -787,14 +797,11 @@ const combos={
   ["combo", "Speed neutral air → Smash Monado Air Slash (dial storage)", "Mid", "kill", ["Gb6c9ufzqhs", 432, 447]]
 ],
 "Bowser Jr.":[
-  ["combo", "Down throw → neutral air", "Low", "unchecked"],
-  ["combo", "Down throw → forward air", "Low", "unchecked"],
-  ["combo", "Mechakoopa → forward air", "", "unchecked"],
-  ["combo", "Mechakoopa → back air", "", "unchecked"],
-  ["combo", "Mechakoopa → grab", "", "unchecked"],
-  ["combo", "Clown Kart spin → up air", "", "unchecked"],
-  ["combo", "Clown Kart spin → forward air", "", "unchecked"],
-  ["combo", "Up air → up air", "Low to mid", "unchecked"]
+  ["combo", "Up tilt → up tilt or up air", "15–25%", "", ["mP0PV4N3LeQ", 352, 363]],
+  ["combo", "Landing neutral air → quick poke or grab", "Low", "", ["mP0PV4N3LeQ", 547, 566]],
+  ["combo", "Mechakoopa → combo extension", "Any", "", ["mP0PV4N3LeQ", 227, 237]],
+  ["string", "Up air → up air → up air (platform ladder)", "", "", ["mP0PV4N3LeQ", 361, 372]],
+  ["string", "Jab 1 lock → punish", "", "", ["mP0PV4N3LeQ", 304, 313]]
 ],
 "Duck Hunt":[
   ["combo", "Up tilt → up air", "0 to 70%"],
