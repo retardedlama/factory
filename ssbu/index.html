@@ -34,7 +34,7 @@ svg.f{display:block;width:100%;height:100%;fill:none;stroke:var(--soft);stroke-w
 #none{padding:40px 0;color:var(--soft)}
 </style>
 <header><div class="w top"><h1>Pick your fighter</h1><input id="q" type="search" placeholder="Search fighters" aria-label="Search fighters" autocomplete="off"></div></header>
-<div class="w"><div id="grid"></div><p id="none" hidden>No fighter matches that search.</p><p style="color:var(--soft);font-size:14px;margin:0;padding-bottom:40px">Combos from SmashWiki, Game8, Dragdown, Smashboards and other guides, except ones marked not checked yet. Fighter pictures from Dr. Frenzy Light and clips from JayoticGaming, Sersun, Poppt1, NotBae, IzAwSmash, Dr. Frenzy Light, Swiggy Kong, Macman, Demise, PushBlock, elijmin, Mad Ice King, Skuxxed, Beefy Smash Doods, Dabuz, Fice Gaming TV and Dibblinn on YouTube.</p></div>
+<div class="w"><div id="grid"></div><p id="none" hidden>No fighter matches that search.</p><p style="color:var(--soft);font-size:14px;margin:0;padding-bottom:40px">Combos from SmashWiki, Game8, Dragdown, Smashboards and other guides, except ones marked not checked yet. Fighter pictures from Dr. Frenzy Light and clips from JayoticGaming, Sersun, Poppt1, NotBae, IzAwSmash, Dr. Frenzy Light, Swiggy Kong, Macman, Demise, PushBlock, elijmin, Mad Ice King, Skuxxed, Beefy Smash Doods, Dabuz, Fice Gaming TV, Dibblinn and Ugh on YouTube.</p></div>
 </main>
 
 <main id="fighter" hidden>
@@ -601,6 +601,17 @@ const combos={
   ["combo", "Spin Charge → down air", "Mid", "kill", ["xrrfB-Sh9Y8", 1139, 1150]]
 ],
 "King Dedede":[
+  ["combo", "Landing neutral air → up tilt or neutral air", "Low", "", ["u4jA4Xn6Cc0", 552, 564]],
+  ["combo", "Landing neutral air → forward air, back air or up air", "Mid–high", "kill", ["u4jA4Xn6Cc0", 563, 575]],
+  ["combo", "Landing neutral air → back air (near ledge)", "High", "kill", ["u4jA4Xn6Cc0", 636, 646]],
+  ["combo", "Landing neutral air → up air", "Mid–high", "", ["u4jA4Xn6Cc0", 665, 680]],
+  ["combo", "Down throw → neutral air or forward air", "Low–mid", "", ["u4jA4Xn6Cc0", 1169, 1180]],
+  ["combo", "Down throw → up air", "Mid–high", "", ["u4jA4Xn6Cc0", 1176, 1194]],
+  ["combo", "Up throw → up air", "Low", "", ["u4jA4Xn6Cc0", 1160, 1170]],
+  ["combo", "Gordo (hits from behind) → Gordo hits again", "Any", "", ["u4jA4Xn6Cc0", 895, 914]],
+  ["string", "Gordo (thrown up) → down tilt at the ledge", "", "", ["u4jA4Xn6Cc0", 368, 380]],
+  ["string", "Gordo → dash attack at the ledge", "", "", ["u4jA4Xn6Cc0", 394, 411]],
+  ["string", "Gordo → down smash at the ledge", "", "", ["u4jA4Xn6Cc0", 497, 510]],
   ["string", "Inhale → hold up tilt as they pop out → up tilt", "", "kill", ["QLSL0cpd9jU", 522, 538]]
 ],
 "Olimar":[
@@ -745,6 +756,12 @@ const combos={
   ["combo", "Forward throw → forward air (off stage)", "High", "kill", ["tNwb5BMfyRI", 294, 306]]
 ],
 "Rosalina & Luma":[
+  ["combo", "Neutral air → follow-up (Rosalina alone)", "Low–mid", "", ["wM7yRxfwxAU", 43, 65]],
+  ["combo", "Back air → follow-up (Rosalina alone)", "Low–mid", "", ["wM7yRxfwxAU", 207, 228]],
+  ["combo", "Down air → follow-up (Rosalina alone)", "Low–mid", "", ["wM7yRxfwxAU", 269, 291]],
+  ["combo", "Luma combo starter → follow-up", "Low–mid", "", ["wM7yRxfwxAU", 520, 543]],
+  ["combo", "Luma kill confirm", "High", "kill", ["wM7yRxfwxAU", 563, 586]],
+  ["combo", "Special move → follow-up (with Luma)", "Any", "", ["wM7yRxfwxAU", 606, 629]],
   ["string", "Luma Shot off stage → rapid jab", "", "", ["QLSL0cpd9jU", 634, 648]],
   ["string", "Run off → jump back → Star Bits → rapid jab", "", "", ["QLSL0cpd9jU", 648, 662]]
 ],
@@ -997,6 +1014,23 @@ const combos={
   ["string", "Back air → missed tech → jab lock or Splat Roller", "", "", ["desjqDMrO0I", 69, 85]]
 ],
 "Ridley":[
+  ["combo", "Neutral air → high damage combo", "Low–mid", "", ["nhKuyBQSgyM", 200, 222]],
+  ["combo", "Neutral air → forward tilt", "Low–mid", "", ["nhKuyBQSgyM", 341, 356]],
+  ["combo", "Neutral air, forward air or back air → dash attack", "Low", "", ["nhKuyBQSgyM", 481, 494]],
+  ["combo", "Up tilt → up tilt", "Low", "", ["nhKuyBQSgyM", 377, 392]],
+  ["combo", "Down tilt → neutral air or forward air", "Low", "", ["nhKuyBQSgyM", 430, 442]],
+  ["combo", "Down tilt → reverse back air", "Mid", "", ["nhKuyBQSgyM", 440, 450]],
+  ["combo", "Down tilt → up air", "High", "kill", ["nhKuyBQSgyM", 448, 457]],
+  ["combo", "Forward air → combo", "Low–mid", "", ["nhKuyBQSgyM", 608, 624]],
+  ["combo", "Up air → platform combo", "Mid", "", ["nhKuyBQSgyM", 734, 753]],
+  ["combo", "Footstool → down air → jab lock", "Any", "", ["nhKuyBQSgyM", 787, 806]],
+  ["combo", "Plasma Breath → combo", "Low–mid", "", ["nhKuyBQSgyM", 882, 900]],
+  ["combo", "Down throw → neutral air, forward air or back air", "Low–mid", "", ["nhKuyBQSgyM", 1148, 1161]],
+  ["string", "Up throw → up air", "Low", "", ["nhKuyBQSgyM", 1133, 1147]],
+  ["string", "Down throw → up smash (platform tech chase)", "", "", ["nhKuyBQSgyM", 1155, 1166]],
+  ["string", "Jab lock → forward smash", "", "", ["nhKuyBQSgyM", 297, 312]],
+  ["string", "Combo starter → forward smash (air dodge read)", "", "", ["nhKuyBQSgyM", 513, 526]],
+  ["string", "Skewer → down smash or side B (tech chase)", "", "", ["nhKuyBQSgyM", 1072, 1092]],
   ["string", "Neutral air (onto platform) → up smash", "", "kill", ["QLSL0cpd9jU", 808, 821]]
 ],
 "Simon":[
