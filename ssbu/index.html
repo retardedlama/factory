@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SSBU combos</title>
+<meta name="claude:search" content="A Super Smash Bros. Ultimate combo site. Scroll a grid of all fighters, tap one to see its combos and strings as a word list, then tap a combo to open its clip. Plain neutral look with rounded square tiles, placeholder art and clips.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#121212,#f5f5f5);--soft:light-dark(#5c5c5c,#b0b0b0);--line:light-dark(#dcdcdc,#383838);--tile:light-dark(#efefef,#262626)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.nm,.big{font-weight:700;line-height:1.15;margin:0}
+.w{max-width:1240px;margin:auto;padding-inline:16px}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+svg.f{display:block;width:100%;height:100%;fill:none;stroke:var(--soft);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<main id="menu">
+<style>
+#menu header{padding:20px 0 0}
+#menu h1{font-size:32px}
+#menu .top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
+#q{flex:1 1 240px;max-width:420px;height:48px;border:0;border-radius:14px;padding:0 16px;font:16px Barlow,sans-serif;background:var(--tile);color:var(--ink)}
+#q::placeholder{color:var(--soft)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 14px;padding-block:20px 56px}
+.card{display:block}
+.pic{aspect-ratio:1;border-radius:20px;padding:12px;background:var(--tile);overflow:hidden;position:relative;transition:transform .15s}
+.card:hover .pic{transform:translateY(-4px)}
+.card:active .pic{transform:scale(.97)}
+.pic img,.th img{position:absolute;height:auto;max-width:none;aspect-ratio:16/9}
+.card .nm{display:block;font-size:17px;padding-top:8px}
+#none{padding:40px 0;color:var(--soft)}
+</style>
+<header><div class="w top"><h1>Pick your fighter</h1><input id="q" type="search" placeholder="Search fighters" aria-label="Search fighters" autocomplete="off"></div></header>
+<div class="w"><div id="grid"></div><p id="none" hidden>No fighter matches that search.</p><p style="color:var(--soft);font-size:14px;margin:0;padding-bottom:40px">Combos from SmashWiki, Game8, Dragdown, Smashboards and other guides, except ones marked not checked yet. Fighter pictures from Dr. Frenzy Light and clips from JayoticGaming, Sersun, Poppt1, NotBae, IzAwSmash, Dr. Frenzy Light, Swiggy Kong, Macman, Demise and PushBlock on YouTube.</p></div>
+</main>
+
+<main id="fighter" hidden>
+<style>
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+#fn{font-size:32px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 40px;padding-block:24px 56px}
+.cols h2{font-size:20px;padding-bottom:12px}
+.row{display:flex;align-items:center;gap:14px;min-height:60px;padding:12px 16px;margin-bottom:10px;border-radius:16px;background:var(--tile)}
+.th{flex:none;width:72px;aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;background:var(--bg)}
+.row b{flex:1;font-weight:600;font-size:17px;line-height:1.35}
+.row:hover b{text-decoration:underline}
+.row small{font-size:14px;color:var(--soft);text-align:right}
+</style>
+<header id="fh"><div class="w"><a class="back" href="#menu">← All fighters</a><h1 id="fn"></h1></div></header>
+<div class="w cols" id="lists"></div>
+</main>
+
+<main id="clip" hidden>
+<style>
+#clip .w{max-width:900px;padding-block:8px 56px}
+#screen{aspect-ratio:16/9;border-radius:20px;overflow:hidden;position:relative;background:var(--tile);color:var(--soft)}
+#screen iframe,#screen video{display:block;width:100%;height:100%;border:0;object-fit:contain}
+#screen svg{position:absolute;inset:8% 0 0;height:92%}
+#screen p{position:absolute;left:14px;top:10px;margin:0;font-weight:600;font-size:15px}
+#clip h1{font-size:26px;padding-top:20px}
+#cm{color:var(--soft);margin:6px 0 22px}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nav a{min-height:52px;display:grid;place-items:center;border-radius:16px;font-weight:600;background:var(--tile)}
+</style>
+<div class="w"><a class="back" id="cb"></a><div id="screen"></div><h1 id="cn"></h1><p id="cm"></p><div class="nav"><a id="pv">Previous combo</a><a id="nx">Next combo</a></div></div>
+</main>
+
+<script>
+{
+/* ---------- CONTENT: edit this part ---------- */
+// number|name
+const roster=`1|Mario
+2|Donkey Kong
+3|Link
+4|Samus
+4ᵋ|Dark Samus
+5|Yoshi
+6|Kirby
+7|Fox
+8|Pikachu
+9|Luigi
+10|Ness
+11|Captain Falcon
+12|Jigglypuff
+13|Peach
+13ᵋ|Daisy
+14|Bowser
+15|Ice Climbers
+16|Sheik
+17|Zelda
+18|Dr. Mario
+19|Pichu
+20|Falco
+21|Marth
+21ᵋ|Lucina
+22|Young Link
+23|Ganondorf
+24|Mewtwo
+25|Roy
+25ᵋ|Chrom
+26|Mr. Game & Watch
+27|Meta Knight
+28|Pit
+28ᵋ|Dark Pit
+29|Zero Suit Samus
+30|Wario
+31|Snake
+32|Ike
+33|Squirtle
+34|Ivysaur
+35|Charizard
+36|Diddy Kong
+37|Lucas
+38|Sonic
+39|King Dedede
+40|Olimar
+41|Lucario
+42|R.O.B.
+43|Toon Link
+44|Wolf
+45|Villager
+46|Mega Man
+47|Wii Fit Trainer
+48|Rosalina & Luma
+49|Little Mac
+50|Greninja
+51|Mii Brawler
+52|Mii Swordfighter
+53|Mii Gunner
+54|Palutena
+55|Pac-Man
+56|Robin
+57|Shulk
+58|Bowser Jr.
+59|Duck Hunt
+60|Ryu
+60ᵋ|Ken
+61|Cloud
+62|Corrin
+63|Bayonetta
+64|Inkling
+65|Ridley
+66|Simon
+66ᵋ|Richter
+67|King K. Rool
+68|Isabelle
+69|Incineroar
+70|Piranha Plant
+71|Joker
+72|Hero
+73|Banjo & Kazooie
+74|Terry
+75|Byleth
+76|Min Min
+77|Steve
+78|Sephiroth
+79|Pyra
+80|Mythra
+81|Kazuya
+82|Sora`.replaceAll('ᵋ','e').split('\n').map(l=>l.split('|'));
+
+// Whose YouTube thumbnail each fighter picture is cut from
+const pics={
+  "Mario":"nqDfKxPPTMg",
+  "Donkey Kong":"RctChRAw-GM",
+  "Link":"wToxMJRDKtU",
+  "Samus":"vDr1GvW9PTM",
+  "Dark Samus":"vDr1GvW9PTM",
+  "Yoshi":"3a-NFx897ls",
+  "Kirby":"GR09EhT644g",
+  "Fox":"Xa6e1g4wQ0k",
+  "Pikachu":"1NeuHNVOq38",
+  "Luigi":"yCVEXjLTzMw",
+  "Ness":"GAGWXfIt-r8",
+  "Captain Falcon":"UF9up1iCCok",
+  "Jigglypuff":"ffpRK8LSLkY",
+  "Peach":"1qyd1H8qb4s",
+  "Daisy":"qKEmkj6186w",
+  "Bowser":"VYpqKBAN6zQ",
+  "Ice Climbers":"MzWF905qVbs",
+  "Sheik":"LlrE8H8tY84",
+  "Zelda":"WzcYkOTUWJc",
+  "Dr. Mario":"pb-5b8TsVFs",
+  "Pichu":"sdadpkTWFwk",
+  "Falco":"E6n332KjQGI",
+  "Marth":"A-hFvPkuqlA",
+  "Lucina":"A-hFvPkuqlA",
+  "Young Link":"BYIZBipUIIU",
+  "Ganondorf":"CICmAA_G-Fk",
+  "Mewtwo":"7X4FQh_4Ars",
+  "Roy":"5GQar_UbMH4",
+  "Chrom":"fitUgRJ-BM4",
+  "Mr. Game & Watch":"WjvMnuujYZo",
+  "Meta Knight":"pHfWL_bdKz8",
+  "Pit":"6EeGRNVUItM",
+  "Dark Pit":"6EeGRNVUItM",
+  "Zero Suit Samus":"MZonW97h3N0",
+  "Wario":"odU--iAPys8",
+  "Snake":"t4sMQUVukGg",
+  "Ike":"C7n-ROhhSWs",
+  "Squirtle":"8WgPxcCBseo",
+  "Ivysaur":"8WgPxcCBseo",
+  "Charizard":"8WgPxcCBseo",
+  "Diddy Kong":"IjkRo39yGDw",
+  "Lucas":"AQOnRHerefA",
+  "Sonic":"sLWTJvFXe3Q",
+  "King Dedede":"EqnTT7ysXRg",
+  "Olimar":"1Wd1Dh6lhsY",
+  "Lucario":"IBbtNNL7ggA",
+  "R.O.B.":"upmeN9cdpNA",
+  "Toon Link":"D0Ml1w6rUmo",
+  "Wolf":"3BqjrhZVowY",
+  "Villager":"3C3gTqVOp0s",
+  "Mega Man":"1Om1297wWLk",
+  "Wii Fit Trainer":"4c86aMWIqtM",
+  "Rosalina & Luma":"lmWPAmmgd8U",
+  "Little Mac":"GVPSr088wh8",
+  "Greninja":"Myl0mqw7skQ",
+  "Mii Brawler":"sild8FoS8XI",
+  "Mii Swordfighter":"sild8FoS8XI",
+  "Mii Gunner":"sild8FoS8XI",
+  "Palutena":"8VCTzadOK70",
+  "Pac-Man":"j0neVuGwawY",
+  "Robin":"Gaiu9Jk31VU",
+  "Shulk":"_8j37sgjWcY",
+  "Bowser Jr.":"Wnzt7p_nLKQ",
+  "Duck Hunt":"e8tY4T55FN0",
+  "Ryu":"vDnUQGvbPVo",
+  "Ken":"GBPz1Nufljs",
+  "Cloud":"8Tywt4R-fVI",
+  "Corrin":"v1c9ybtEBb8",
+  "Bayonetta":"QQrAkFCoV3Q",
+  "Inkling":"g0XY1al16aE",
+  "Ridley":"BcwCBNoVDio",
+  "Simon":"Q600NwsUNX4",
+  "Richter":"Q600NwsUNX4",
+  "King K. Rool":"GiXLAbYAvAE",
+  "Isabelle":"9Hf_PgQItB8",
+  "Incineroar":"GYME2Fm6g9I",
+  "Piranha Plant":"Io49qHCoa9w",
+  "Joker":"9TZuWDoG-NY",
+  "Hero":"faS4cfoqjuA",
+  "Banjo & Kazooie":"WAR-M9FcEuI",
+  "Terry":"o86GVodj_Uw",
+  "Byleth":"NxuGcKI3qU0",
+  "Min Min":"YEzY2PWiHpg",
+  "Steve":"YTUMqN15UNc",
+  "Sephiroth":"CangdBax6B4",
+  "Pyra":"eeU2kRzAEno",
+  "Mythra":"eeU2kRzAEno",
+  "Kazuya":"cb1yvX1uZ1Q",
+  "Sora":"qdj9BQIbb9A"
+};
+// The word lists: [section, words, percent, tags]. section is 'combo' or 'string'.
+// A combo can also play part of a YouTube video on loop: add ["VIDEO_ID", start second, end second] after the tags.
+// Clips: put a short mp4 in clips/<fighter>/<combo words>.mp4 and it plays by itself, with no edit here.
+// Example: Mario, "Up throw → up air" is clips/mario/up-throw-up-air.mp4
+const combos={
+"Mario":[
+  ["combo", "Landing aerial → grab → up throw → up air, down air or back air", "Low", "", ["_InR4Uz3lv8", 1, 15]],
+  ["combo", "Landing up air → up tilt → up air, down air or neutral air", "Mid", "", ["_InR4Uz3lv8", 15, 26]],
+  ["combo", "Up throw → up air → back air, down air, up air or forward air", "Mid", "", ["_InR4Uz3lv8", 26, 42]],
+  ["combo", "B-reverse Fireball → any smash attack", "High", "kill", ["_InR4Uz3lv8", 41, 52]]
+],
+"Donkey Kong":[
+  ["combo", "Full hop cargo up throw → up air, back air or neutral air", "Low", "", ["fpFsCk8CmEs", 1, 17]],
+  ["string", "Fast fall neutral air → down tilt → jab or cargo up throw combo", "Low", "", ["fpFsCk8CmEs", 17, 32]],
+  ["combo", "Short hop back air → back air", "30%", "", ["fpFsCk8CmEs", 31, 40]],
+  ["combo", "Aerial Hand Slap → up smash", "80%", "kill", ["fpFsCk8CmEs", 39, 46]],
+  ["combo", "Aerial Hand Slap → short hop up air", "120%", "kill", ["fpFsCk8CmEs", 45, 51]],
+  ["string", "Cargo carry → slide off ledge → turn around → cargo down throw", "", "kill", ["QLSL0cpd9jU", 49, 71]]
+],
+"Link":[
+  ["combo", "First hit of back air → back air", "Low", "", ["Vz-x5KMReTs", 3, 10]],
+  ["combo", "First hit of back air → grab → down throw, forward tilt or Spin Attack", "Low", "", ["Vz-x5KMReTs", 9, 16]],
+  ["combo", "Boomerang → short hop Boomerang → forward air, neutral air, down air or Bow", "30%", "", ["Vz-x5KMReTs", 16, 32]],
+  ["string", "Double jump down air → Spin Attack", "Mid", "", ["Vz-x5KMReTs", 32, 40]],
+  ["combo", "Landing weak neutral air → forward smash", "55%", "kill", ["Vz-x5KMReTs", 40, 48]]
+],
+"Samus":[
+  ["combo", "Grab → down throw → short hop up air", "Low", "", ["wm7Z3gjybGo", 8, 17]],
+  ["combo", "Grab → down throw → short hop up air → full hop up air, Screw Attack, forward air or neutral air", "Low", "", ["wm7Z3gjybGo", 15, 23]],
+  ["combo", "Up tilt → up air, forward air or back air", "60%", "", ["wm7Z3gjybGo", 22, 36]],
+  ["combo", "Landing down air → full hop tipper back air", "60%+", "", ["wm7Z3gjybGo", 35, 44]],
+  ["combo", "Landing Zair → forward smash", "High", "kill", ["wm7Z3gjybGo", 43, 52]]
+],
+"Dark Samus":[
+  ["combo", "Grab → down throw → short hop up air", "Low", "", ["wm7Z3gjybGo", 8, 17]],
+  ["combo", "Grab → down throw → short hop up air → full hop up air, Screw Attack, forward air or neutral air", "Low", "", ["wm7Z3gjybGo", 15, 23]],
+  ["combo", "Up tilt → up air, forward air or back air", "60%", "", ["wm7Z3gjybGo", 22, 36]],
+  ["combo", "Landing down air → full hop tipper back air", "60%+", "", ["wm7Z3gjybGo", 35, 44]],
+  ["combo", "Landing Zair → forward smash", "High", "kill", ["wm7Z3gjybGo", 43, 52]]
+],
+"Yoshi":[
+  ["combo", "Landing neutral air → forward tilt → up tilt → up air, neutral air or back air", "Low", "", ["9GluqhyO9Hw", 3, 18]],
+  ["combo", "Back air (first two hits) → up tilt → neutral air, back air or up air ladder", "Low-Mid", "", ["9GluqhyO9Hw", 18, 31]],
+  ["combo", "Landing up air → up air, forward air, down air or back air", "60%", "", ["9GluqhyO9Hw", 31, 43]],
+  ["combo", "Up tilt → full hop up air", "High", "kill", ["9GluqhyO9Hw", 43, 50]]
+],
+"Kirby":[
+  ["combo", "Down air → grab → forward throw → forward air", "Low", "", ["b5AHNd4rX8o", 1, 18]],
+  ["string", "Down air → grab → forward throw → regrab → forward throw → forward air", "Low", "", ["b5AHNd4rX8o", 18, 24]],
+  ["combo", "Landing neutral air → grab → forward throw → forward air", "Low-Mid", "", ["b5AHNd4rX8o", 22, 30]],
+  ["string", "Landing neutral air → grab → down air → grab → forward throw → forward air", "Low-Mid", "", ["b5AHNd4rX8o", 27, 34]],
+  ["combo", "Down air → up tilt → neutral air, forward air, down air, back air or up air", "Mid", "", ["b5AHNd4rX8o", 34, 44]],
+  ["combo", "First hit of forward air → forward smash", "High", "kill", ["b5AHNd4rX8o", 46, 52]],
+  ["combo", "First two hits of forward air → up smash or down smash", "High", "kill", ["b5AHNd4rX8o", 50, 56]]
+],
+"Fox":[
+  ["combo", "Landing neutral air → down tilt → forward air or up tilts", "Low", "", ["mMkdRhSQj5Y", 3, 17]],
+  ["combo", "First hit of up air → up tilt → forward air, neutral air, back air or down air", "Low-Mid", "", ["mMkdRhSQj5Y", 16, 32]],
+  ["combo", "Weak neutral air → up tilt → up tilt → up air, neutral air or back air", "Mid", "", ["mMkdRhSQj5Y", 33, 42]],
+  ["combo", "Up tilt → full hop back air", "High", "kill", ["mMkdRhSQj5Y", 42, 50]],
+  ["combo", "Landing neutral air or down air → up smash", "", "kill", ["QLSL0cpd9jU", 112, 121]],
+  ["combo", "Short hop down air → fast fall → up smash", "", "kill", ["QLSL0cpd9jU", 121, 129]]
+],
+"Pikachu":[
+  ["combo", "Down throw → up tilt → up air, back air or neutral air", "Low", "", ["m3cyXWPA7tY", 2, 20]],
+  ["string", "Nair loop: down throw → short hop fast fall neutral air → regrab", "Low", "", ["m3cyXWPA7tY", 24, 33]],
+  ["combo", "Up tilt → back air or up air", "Mid", "", ["m3cyXWPA7tY", 33, 42]],
+  ["combo", "Up tilt → up air → back air", "Mid", "", ["m3cyXWPA7tY", 40, 47]],
+  ["combo", "Landing neutral air (first hit) → any smash attack", "High", "kill", ["m3cyXWPA7tY", 46, 56]],
+  ["combo", "Neutral air → down smash", "", "kill", ["QLSL0cpd9jU", 130, 146]]
+],
+"Luigi":[
+  ["combo", "Grab → down throw → short hop back air, forward air or up air", "Low", "", ["kiU6Twvi8_Y", 4, 17]],
+  ["string", "Grab → down throw → down air → more aerials", "Low", "", ["kiU6Twvi8_Y", 16, 28]],
+  ["combo", "Rising short hop forward air → fast fall aerial → dash attack", "40%", "", ["kiU6Twvi8_Y", 26, 37]],
+  ["combo", "Strong neutral air → Super Jump Punch", "70%", "kill", ["kiU6Twvi8_Y", 41, 46]],
+  ["combo", "Weak neutral air → Super Jump Punch", "80%", "kill", ["kiU6Twvi8_Y", 44, 48]],
+  ["combo", "Up tilt → Super Jump Punch", "85%", "kill", ["kiU6Twvi8_Y", 47, 51]],
+  ["combo", "Down throw → Super Jump Punch", "", "kill", ["kiU6Twvi8_Y", 50, 54]]
+],
+"Ness":[
+  ["combo", "Landing down air → up tilt → back air, neutral air or up air", "Low", "", ["H8m6EUJBoJE", 3, 21]],
+  ["combo", "First hits of up air → up tilt → neutral air, forward air, back air or up air", "Mid", "", ["H8m6EUJBoJE", 27, 43]],
+  ["combo", "First hits of forward air → grab → back throw", "100%", "kill", ["H8m6EUJBoJE", 48, 54]],
+  ["combo", "First hits of up air → grab → back throw", "100%", "kill", ["H8m6EUJBoJE", 51, 57]],
+  ["string", "Short hop neutral air → down tilt (jab reset) → PSI Magnet → tipper forward smash", "30-40%", "kill", ["QLSL0cpd9jU", 155, 176]]
+],
+"Captain Falcon":[
+  ["combo", "Short hop neutral air → grab → down throw → neutral air, up air, down air or dash attack", "Low", "", ["XqTY1Rxjem8", 1, 20]],
+  ["combo", "Raptor Boost → short hop up air, down air, neutral air or forward air", "Mid", "", ["XqTY1Rxjem8", 25, 37]],
+  ["combo", "Landing down air → up smash", "60%", "kill", ["XqTY1Rxjem8", 37, 43]],
+  ["combo", "Landing up air → short hop Knee Smash", "", "kill", ["XqTY1Rxjem8", 41, 46]],
+  ["combo", "First hit of neutral air → short hop Knee Smash", "", "kill", ["XqTY1Rxjem8", 44, 49]],
+  ["combo", "Down air → full hop Knee Smash", "75%", "kill", ["XqTY1Rxjem8", 48, 53]]
+],
+"Jigglypuff":[
+  ["combo", "Landing up air → up tilt → neutral air, up air or down air", "Low", "", ["W_CCH4Rrvl8", 5, 19]],
+  ["combo", "Landing up air → up tilt → Rest", "Low", "", ["W_CCH4Rrvl8", 17, 23]],
+  ["combo", "Pound → down air, forward air or up air", "Low-Mid", "", ["W_CCH4Rrvl8", 28, 39]],
+  ["combo", "Landing up air → Rest", "40%", "kill", ["W_CCH4Rrvl8", 41, 47]],
+  ["combo", "Pound → Rest", "40%", "kill", ["W_CCH4Rrvl8", 46, 51]],
+  ["combo", "Landing down air → Rest", "55%", "kill", ["W_CCH4Rrvl8", 49, 55]]
+],
+"Peach":[
+  ["combo", "Down throw → back air", "Low", "", ["VatsGGo1jaw", 5, 12]],
+  ["combo", "Down tilt → ground float down air", "Low", "", ["VatsGGo1jaw", 11, 19]],
+  ["combo", "Down tilt → float cancel neutral air → grab", "Low", "", ["VatsGGo1jaw", 16, 22]],
+  ["combo", "Float down air → forward air or up air", "Low", "", ["VatsGGo1jaw", 21, 29]],
+  ["string", "Float down air → fast fall up air → grab → down throw → back air", "Low", "", ["VatsGGo1jaw", 28, 36]],
+  ["combo", "Turnip throw down → forward air", "110%", "kill", ["VatsGGo1jaw", 36, 43]],
+  ["combo", "Turnip drop → up smash", "110%", "kill", ["VatsGGo1jaw", 41, 46]],
+  ["combo", "Turnip drop → forward smash", "110%", "kill", ["VatsGGo1jaw", 44, 48]]
+],
+"Daisy":[
+  ["combo", "Down throw → back air", "Low", "", ["VatsGGo1jaw", 5, 12]],
+  ["combo", "Down tilt → ground float down air", "Low", "", ["VatsGGo1jaw", 11, 19]],
+  ["combo", "Down tilt → float cancel neutral air → grab", "Low", "", ["VatsGGo1jaw", 16, 22]],
+  ["combo", "Float down air → forward air or up air", "Low", "", ["VatsGGo1jaw", 21, 29]],
+  ["string", "Float down air → fast fall up air → grab → down throw → back air", "Low", "", ["VatsGGo1jaw", 28, 36]],
+  ["combo", "Turnip throw down → forward air", "110%", "kill", ["VatsGGo1jaw", 36, 43]],
+  ["combo", "Turnip drop → up smash", "110%", "kill", ["VatsGGo1jaw", 41, 46]],
+  ["combo", "Turnip drop → forward smash", "110%", "kill", ["VatsGGo1jaw", 44, 48]]
+],
+"Bowser":[
+  ["combo", "Up throw → double jump forward air, neutral air or up air", "Low", "", ["NcK3UY03vTg", 6, 18]],
+  ["combo", "Landing up air → forward air, neutral air or back air", "Mid", "", ["NcK3UY03vTg", 17, 27]],
+  ["combo", "Landing neutral air → forward air, neutral air, up air or back air", "Mid", "", ["NcK3UY03vTg", 26, 37]],
+  ["combo", "Backwards neutral air → back air", "High", "kill", ["NcK3UY03vTg", 39, 49]],
+  ["combo", "Jab 1 → Flying Slam", "High", "kill", ["NcK3UY03vTg", 48, 54]]
+],
+"Ice Climbers":[
+  ["combo", "Up tilt → short hop neutral air or up air", "Low", "", ["niPO9w3W9qc", 3, 11]],
+  ["combo", "Down throw → short hop neutral air or up air", "Mid", "", ["niPO9w3W9qc", 10, 20]],
+  ["string", "Desync starter: short hop up air → up air before landing", "", "", ["niPO9w3W9qc", 24, 34]],
+  ["string", "Desync Squall Hammer → up tilt → up tilt → short hop forward air", "", "", ["niPO9w3W9qc", 35, 43]],
+  ["string", "Desync Squall Hammer → grab → down throw → short hop forward air", "", "", ["niPO9w3W9qc", 42, 49]]
+],
+"Sheik":[
+  ["combo", "Strong neutral air → forward tilt → grab → forward throw → Bouncing Fish or forward air", "Low", "", ["TWWxBYe0JCA", 3, 14]],
+  ["combo", "Strong neutral air → forward tilt → grab → down throw → up air", "Low", "", ["TWWxBYe0JCA", 10, 17]],
+  ["combo", "Landing forward air → short hop forward air or short hop up air", "Mid", "", ["TWWxBYe0JCA", 16, 24]],
+  ["combo", "Landing forward air → Bouncing Fish, up tilt or up smash", "Mid", "", ["TWWxBYe0JCA", 23, 30]],
+  ["string", "Sheik loop: forward tilt → short hop fast fall up air → forward tilt → short hop fast fall up air", "60%", "", ["TWWxBYe0JCA", 29, 37]],
+  ["combo", "Weak neutral air → Bouncing Fish", "100%", "kill", ["TWWxBYe0JCA", 39, 44]],
+  ["combo", "Forward tilt → full hop up air", "High", "kill", ["TWWxBYe0JCA", 43, 47]],
+  ["combo", "Tipper down tilt → full hop up air", "High", "kill", ["TWWxBYe0JCA", 45, 52]],
+  ["combo", "Tipper down tilt → up smash or up air", "", "kill", ["QLSL0cpd9jU", 218, 231]]
+],
+"Zelda":[
+  ["combo", "Down throw → back air or neutral air", "Low", "", ["JanN1pZwg-4", 9, 19]],
+  ["combo", "Up tilt → back air or forward air", "Mid", "", ["JanN1pZwg-4", 18, 27]],
+  ["combo", "Down tilt → short hop forward air", "60%", "kill", ["JanN1pZwg-4", 28, 36]],
+  ["combo", "Farore's Wind → Farore's Wind second hit", "High", "kill", ["JanN1pZwg-4", 35, 43]]
+],
+"Dr. Mario":[
+  ["combo", "Landing neutral air or up air → grab → up throw → up air", "Low", "", ["-sgzK72ouXs", 4, 13]],
+  ["combo", "Landing neutral air or up air → grab → down throw → up air, neutral air or back air", "Low", "", ["-sgzK72ouXs", 11, 18]],
+  ["combo", "Landing down air → up smash, up tilt, up air, Super Jump Punch or rising Dr. Tornado", "Mid", "", ["-sgzK72ouXs", 16, 28]],
+  ["combo", "Megavitamin → Dr. Tornado or short hop forward air", "High", "kill", ["-sgzK72ouXs", 40, 48]],
+  ["combo", "Megavitamin → Dr. Tornado or Super Jump Punch", "", "kill", ["QLSL0cpd9jU", 246, 263]]
+],
+"Pichu":[
+  ["combo", "Landing neutral air → grab → down throw → forward air, neutral air or up air", "Low", "", ["VWDRw5mMiec", 11, 22]],
+  ["string", "Lightning Loop: up air → fast fall back air → up tilt → fast fall back air → up tilt", "Low", "", ["VWDRw5mMiec", 20, 32]],
+  ["combo", "Down tilt → up tilt → back air, neutral air or up air", "Mid", "", ["VWDRw5mMiec", 33, 42]],
+  ["combo", "Up smash → Thunder", "High", "kill", ["VWDRw5mMiec", 43, 49]],
+  ["combo", "Up tilt → up air → Thunder", "High", "kill", ["VWDRw5mMiec", 48, 53]]
+],
+"Falco":[
+  ["combo", "Landing down air → up tilt → up air, neutral air or forward air", "Low", "", ["b66-AWnYh_M", 4, 15]],
+  ["combo", "Up tilt → up air, neutral air, forward air or back air", "Mid", "", ["b66-AWnYh_M", 15, 25]],
+  ["combo", "Landing down air → up air, neutral air, forward air or back air", "Mid-High", "", ["b66-AWnYh_M", 25, 37]],
+  ["combo", "Landing down air → down air (at the ledge)", "Mid-High", "kill", ["b66-AWnYh_M", 35, 41]],
+  ["combo", "Up tilt → double jump back air", "High", "kill", ["b66-AWnYh_M", 41, 48]],
+  ["combo", "Short hop fast fall forward air → down tilt", "High", "kill", ["b66-AWnYh_M", 47, 52]]
+],
+"Marth":[
+  ["combo", "First hit of neutral air → neutral air, up air, forward air, up tilt or Dancing Blade", "Low-Mid", "", ["qhoJwA2Gmn4", 16, 28]],
+  ["combo", "Landing up air → neutral air, up air, forward air, back air or down air", "Mid", "", ["qhoJwA2Gmn4", 27, 40]],
+  ["combo", "First hit of neutral air → forward smash", "High", "kill", ["qhoJwA2Gmn4", 39, 48]]
+],
+"Lucina":[
+  ["combo", "First hit of neutral air → neutral air, up air, forward air, up tilt or Dancing Blade", "Low-Mid", "", ["qhoJwA2Gmn4", 16, 28]],
+  ["combo", "Landing up air → neutral air, up air, forward air, back air or down air", "Mid", "", ["qhoJwA2Gmn4", 27, 40]],
+  ["combo", "First hit of neutral air → forward smash", "High", "kill", ["qhoJwA2Gmn4", 39, 48]],
+  ["string", "Down tilt → down smash", "", "kill", ["QLSL0cpd9jU", 280, 295]],
+  ["string", "Down tilt → they roll away → run up → Dancing Blade", "", "kill", ["QLSL0cpd9jU", 295, 303]]
+],
+"Young Link":[
+  ["combo", "Weak neutral air → down tilt → forward air, up air or Spin Attack", "Low", "", ["5WQe9Bj00tA", 7, 19]],
+  ["combo", "Down tilt → forward air, up air or Spin Attack", "Mid", "", ["5WQe9Bj00tA", 18, 28]],
+  ["combo", "Z-drop bomb → up smash", "100%", "kill", ["5WQe9Bj00tA", 29, 36]],
+  ["combo", "Point-blank Boomerang → forward air", "100%", "kill", ["5WQe9Bj00tA", 35, 40]],
+  ["string", "Boomerang → short hop Fire Arrow → short hop up air", "110%", "kill", ["5WQe9Bj00tA", 38, 46]]
+],
+"Ganondorf":[
+  ["combo", "Down throw → neutral air, up air or reverse back air", "Low", "", ["s940V2KUChE", 5, 15]],
+  ["combo", "Landing down air → jab, forward tilt, down tilt or up air", "Low", "", ["s940V2KUChE", 14, 26]],
+  ["combo", "Late dash attack → neutral air or up air", "Mid", "", ["s940V2KUChE", 25, 34]],
+  ["combo", "Landing down air → up smash", "Mid", "kill", ["s940V2KUChE", 44, 51]]
+],
+"Mewtwo":[
+  ["combo", "Down tilt → neutral air or short hop forward air", "Low", "", ["5-Z6esnpp6c", 9, 18]],
+  ["combo", "Landing forward air → down tilt → short hop forward air", "Low", "", ["5-Z6esnpp6c", 16, 24]],
+  ["combo", "Landing up air → neutral air, forward air, up air or back air", "Mid", "", ["5-Z6esnpp6c", 23, 36]],
+  ["combo", "First hit of neutral air → up smash", "95%", "kill", ["5-Z6esnpp6c", 36, 42]],
+  ["combo", "First three hits of neutral air → forward tilt", "120%", "kill", ["5-Z6esnpp6c", 40, 47]]
+],
+"Roy":[
+  ["combo", "Short hop fast fall neutral air → jab, forward smash, neutral air, forward air or Blazer", "Low", "", ["-kla015R_qI", 5, 20]],
+  ["combo", "Landing up air → neutral air, up air, back air or down air", "Mid", "", ["-kla015R_qI", 19, 33]],
+  ["combo", "First hit of neutral air → Double-Edge Dance", "75%", "kill", ["-kla015R_qI", 36, 44]]
+],
+"Chrom":[
+  ["combo", "Short hop fast fall neutral air → jab, forward smash, neutral air, forward air or Soaring Slash", "Low", "", ["-kla015R_qI", 5, 20]],
+  ["combo", "Landing up air → neutral air, up air, back air or down air", "Mid", "", ["-kla015R_qI", 19, 33]],
+  ["combo", "First hit of neutral air → forward smash", "75%", "kill", ["-kla015R_qI", 42, 49]]
+],
+"Mr. Game & Watch":[
+  ["combo", "Up tilt → neutral air, up air or back air", "Low", "", ["XGcBPcxIEZI", 8, 19]],
+  ["combo", "Down throw → neutral air or up air", "Low", "", ["XGcBPcxIEZI", 18, 27]],
+  ["combo", "Fire → neutral air or up air", "Mid", "", ["XGcBPcxIEZI", 26, 36]],
+  ["combo", "First hit of neutral air → full Oil Panic", "50%", "kill", ["XGcBPcxIEZI", 37, 45]]
+],
+"Meta Knight":[
+  ["combo", "Weak neutral air → rapid jab or forward tilt x3", "Low", "", ["wpLTsmHZR2k", 3, 13]],
+  ["combo", "Dash attack → up air x4-6 → Shuttle Loop", "20%", "kill", ["wpLTsmHZR2k", 13, 27]],
+  ["combo", "Down throw → forward air, Shuttle Loop or up air ladder", "Low-Mid", "", ["wpLTsmHZR2k", 26, 38]],
+  ["combo", "First hit of forward air → Shuttle Loop", "110%", "kill", ["wpLTsmHZR2k", 41, 49]],
+  ["string", "Down tilt → Dimensional Cape (tech chase)", "High", "kill", ["wpLTsmHZR2k", 48, 54]],
+  ["string", "Down tilt → down smash", "", "kill", ["QLSL0cpd9jU", 400, 407]]
+],
+"Pit":[
+  ["combo", "Landing up air → neutral air, up air, back air or forward air", "Low", "", ["AES110q5dbs", 8, 19]],
+  ["combo", "Down throw → neutral air, up air or forward air", "Low to mid", "", ["AES110q5dbs", 22, 30]],
+  ["combo", "Down throw → up smash", "Low to mid", "", ["AES110q5dbs", 29, 34]],
+  ["combo", "Down throw → weak down air → neutral air", "Low to mid", "", ["AES110q5dbs", 31, 37]],
+  ["combo", "Down tilt → neutral air, forward air or back air", "High", "", ["AES110q5dbs", 35, 43]],
+  ["combo", "Down air → up smash", "Around 120%", "kill", ["AES110q5dbs", 43, 51]],
+  ["combo", "Down throw → up air (at ledge)", "", "kill", ["QLSL0cpd9jU", 408, 418]]
+],
+"Dark Pit":[
+  ["combo", "Landing up air → neutral air, up air, back air or forward air", "Low", "", ["AES110q5dbs", 8, 19]],
+  ["combo", "Down throw → neutral air, up air or forward air", "Low to mid", "", ["AES110q5dbs", 22, 30]],
+  ["combo", "Down throw → up smash", "Low to mid", "", ["AES110q5dbs", 29, 34]],
+  ["combo", "Down throw → weak down air → neutral air", "Low to mid", "", ["AES110q5dbs", 31, 37]],
+  ["combo", "Down tilt → neutral air, forward air or back air", "High", "", ["AES110q5dbs", 35, 43]],
+  ["combo", "Down air → up smash", "Around 120%", "kill", ["AES110q5dbs", 43, 51]],
+  ["combo", "Down throw → up air (at ledge)", "", "kill", ["QLSL0cpd9jU", 408, 418]]
+],
+"Zero Suit Samus":[
+  ["combo", "Landing neutral air → forward air, forward smash, up tilt or up smash", "Low", "", ["KhwVMqP7eQo", 4, 17]],
+  ["combo", "Zair → dash attack or jab", "Low-Mid", "", ["KhwVMqP7eQo", 16, 26]],
+  ["combo", "Landing up air → neutral air, up air or Boost Kick", "Mid", "", ["KhwVMqP7eQo", 25, 34]],
+  ["combo", "Landing first hit of forward air → Boost Kick", "90%", "kill", ["KhwVMqP7eQo", 34, 42]],
+  ["combo", "Landing first hit of forward air → RAR back air", "90%+", "kill", ["KhwVMqP7eQo", 40, 46]]
+],
+"Wario":[
+  ["combo", "Neutral air (both hits) → down air, forward air, back air or up air", "Low", "", ["2ZZVbCkoS3Y", 7, 22]],
+  ["combo", "Landing up air → up tilt → neutral air", "Low", "", ["2ZZVbCkoS3Y", 22, 30]],
+  ["combo", "Landing up air → up air or back air", "Mid", "", ["2ZZVbCkoS3Y", 29, 39]],
+  ["combo", "Late neutral air → Wario Waft", "40%", "kill", ["2ZZVbCkoS3Y", 42, 49]],
+  ["combo", "Landing up air → Wario Waft", "60%", "kill", ["2ZZVbCkoS3Y", 47, 53]],
+  ["combo", "Up tilt → Wario Waft", "Low", "kill", ["QLSL0cpd9jU", 439, 447]],
+  ["combo", "Weak up tilt → neutral air (or Wario Waft)", "126%", "kill", ["QLSL0cpd9jU", 447, 459]]
+],
+"Snake":[
+  ["combo", "Up throw → up tilt", "Low", "", ["5b_h3Bwcyog", 5, 13]],
+  ["combo", "Short hop neutral air → down tilt", "Low", "", ["5b_h3Bwcyog", 12, 25]],
+  ["combo", "Late landing up air → short hop neutral air, short hop back air or up tilt", "Mid", "", ["5b_h3Bwcyog", 24, 35]],
+  ["combo", "Up smash → sticky C4", "40%", "kill", ["5b_h3Bwcyog", 37, 45]],
+  ["combo", "Back throw → C4", "High", "kill", ["5b_h3Bwcyog", 43, 49]],
+  ["combo", "Down throw → up tilt", "160%", "kill", ["5b_h3Bwcyog", 47, 53]],
+  ["combo", "Down throw → forward tilt", "", "kill", ["QLSL0cpd9jU", 458, 465]]
+],
+"Ike":[
+  ["combo", "Down throw → neutral air, up air, forward air or back air", "Low", "", ["DveOiMW1h24", 5, 17]],
+  ["combo", "Landing neutral air → up tilt or forward tilt", "Low", "", ["DveOiMW1h24", 18, 27]],
+  ["string", "Landing neutral air → grab → down throw → neutral air, up air, forward air or back air", "Low", "", ["DveOiMW1h24", 24, 31]],
+  ["combo", "Landing neutral air → short hop neutral air, short hop forward air or RAR back air", "Mid", "", ["DveOiMW1h24", 30, 38]],
+  ["combo", "Landing neutral air → double jump up air", "85%", "kill", ["DveOiMW1h24", 38, 47]],
+  ["combo", "Backwards landing neutral air → double jump back air", "90%", "kill", ["DveOiMW1h24", 47, 54]]
+],
+"Squirtle":[
+  ["combo", "Down throw → short hop neutral air, up air or forward air", "Low", "", ["VwRRGJafbkQ", 15, 25]],
+  ["combo", "Down throw → short hop down air (fast fallers)", "Low", "", ["VwRRGJafbkQ", 24, 29]],
+  ["string", "Neutral air or forward air → grab → down throw", "Low", "", ["VwRRGJafbkQ", 27, 34]],
+  ["combo", "Landing up air → up air, forward air, down air or RAR back air", "Mid", "", ["VwRRGJafbkQ", 33, 44]],
+  ["combo", "Up tilt → Waterfall", "135%", "kill", ["VwRRGJafbkQ", 50, 57]]
+],
+"Ivysaur":[
+  ["combo", "Up throw → up air", "Low", "", ["c3YVGcBoixM", 15, 21]],
+  ["combo", "Down throw → neutral air or back air", "Low", "", ["c3YVGcBoixM", 20, 27]],
+  ["combo", "Landing up air → short hop up air or short hop Vine Whip", "Mid", "", ["c3YVGcBoixM", 25, 34]],
+  ["combo", "Back air → back air or neutral air", "Mid", "", ["c3YVGcBoixM", 33, 42]],
+  ["combo", "Down throw → Vine Whip", "High", "kill", ["c3YVGcBoixM", 45, 51]],
+  ["combo", "Landing forward air → Vine Whip", "High", "kill", ["c3YVGcBoixM", 49, 55]]
+],
+"Charizard":[
+  ["combo", "Back throw → short hop forward air or attack-cancel back air", "Low", "", ["JqBw4B1oKy8", 13, 21]],
+  ["combo", "Back throw → dash attack (heavies and fast fallers)", "Low", "", ["JqBw4B1oKy8", 19, 25]],
+  ["combo", "Landing down air → up smash or Fly", "Mid", "", ["JqBw4B1oKy8", 28, 34]],
+  ["combo", "Landing neutral air → forward tilt or down tilt", "Mid", "", ["JqBw4B1oKy8", 33, 39]]
+],
+"Diddy Kong":[
+  ["combo", "Down throw → up air, forward air or back air", "0%", "", ["y8nM2dclbjA", 8, 17]],
+  ["combo", "Dash attack → up air or forward air", "Low", "", ["y8nM2dclbjA", 15, 22]],
+  ["combo", "Landing neutral air → up air, forward air or back air", "Mid", "", ["y8nM2dclbjA", 21, 30]],
+  ["combo", "Landing neutral air → down air", "Mid", "kill", ["y8nM2dclbjA", 28, 34]],
+  ["combo", "Banana → forward smash or up smash", "High", "kill", ["y8nM2dclbjA", 32, 39]],
+  ["combo", "Down tilt → up smash", "125%", "kill", ["y8nM2dclbjA", 38, 44]],
+  ["combo", "Smash-throw banana → charged forward smash", "", "kill", ["QLSL0cpd9jU", 502, 522]]
+],
+"Lucas":[
+  ["combo", "Landing neutral air → grab", "Low", "", ["1zr1vIM_-wk", 17, 24]],
+  ["combo", "Landing neutral air → forward tilt", "Low", "", ["1zr1vIM_-wk", 23, 28]],
+  ["combo", "Down tilt → grab", "Any", "", ["1zr1vIM_-wk", 26, 34]],
+  ["combo", "Down tilt → forward tilt", "High", "kill", ["1zr1vIM_-wk", 34, 41]],
+  ["combo", "Down throw → forward air", "Low", "", ["1zr1vIM_-wk", 40, 46]],
+  ["combo", "Landing forward air (weak hit) → down tilt", "Low", "", ["1zr1vIM_-wk", 44, 50]],
+  ["combo", "Landing forward air (sweet spot) → forward air", "Low", "", ["1zr1vIM_-wk", 48, 54]],
+  ["combo", "Landing forward air → forward smash", "High", "kill", ["1zr1vIM_-wk", 52, 58]],
+  ["combo", "Falling up air → forward tilt", "Mid", "", ["1zr1vIM_-wk", 59, 64]],
+  ["combo", "Landing up air → up air (up to four times)", "Mid", "", ["1zr1vIM_-wk", 62, 70]],
+  ["combo", "Falling up air → up air, forward air or neutral air", "High", "", ["1zr1vIM_-wk", 69, 78]]
+],
+"Sonic":[
+  ["combo", "Spin Dash → back air", "High", "kill"],
+  ["combo", "Late neutral air → back air", "High", "kill"],
+  ["combo", "Spin Charge → forward air", "High", "kill"],
+  ["combo", "Early Spin Dash → forward air", "High", "kill"],
+  ["combo", "Spin Dash → up air", "Low to mid", "unchecked"],
+  ["combo", "Spin Dash → neutral air", "Low to mid", "unchecked"],
+  ["combo", "Up throw → up air", "Low", "unchecked"],
+  ["string", "Spin Dash → up air → up air → Spring → forward air", "Low", "unchecked"]
+],
+"King Dedede":[
+  ["string", "Inhale → hold up tilt as they pop out → up tilt", "", "kill", ["QLSL0cpd9jU", 522, 538]]
+],
+"Olimar":[
+  ["combo", "Up smash → jump → forward air", ""],
+  ["combo", "Down throw → forward air", ""],
+  ["combo", "Neutral air (skip last hit) → up tilt", ""],
+  ["combo", "Up tilt → up air", ""],
+  ["combo", "Up smash → up smash", ""],
+  ["combo", "Jab → down tilt", "Low"]
+],
+"Lucario":[
+  ["combo", "Aura Sphere loop → back air", "High", "kill"],
+  ["combo", "Forward air → back air", "High", "kill"],
+  ["combo", "Down throw → forward air", "Low", "unchecked"],
+  ["combo", "Down throw → up air", "Low", "unchecked"],
+  ["combo", "Forward air → forward air", "Low", "unchecked"],
+  ["combo", "Neutral air → up tilt", "Low", "unchecked"],
+  ["string", "Aura Sphere charge → neutral air → up tilt → up air → up air", "Low", "unchecked"],
+  ["string", "Forward air → forward air → dash attack → up air", "Low", "unchecked"]
+],
+"R.O.B.":[
+  ["combo", "Landing neutral air → forward air", "Low", "", ["HymZUcD80pw", 12, 19]],
+  ["combo", "Landing neutral air (weak hit) → up tilt, up smash, side special or up air", "Mid", "", ["HymZUcD80pw", 18, 28]],
+  ["combo", "Down throw → forward air", "Low", "", ["HymZUcD80pw", 27, 33]],
+  ["combo", "Back throw or forward throw → dash attack", "Low", "", ["HymZUcD80pw", 33, 39]],
+  ["combo", "Dash attack → forward air", "Low", "", ["HymZUcD80pw", 37, 43]],
+  ["combo", "Up tilt → up tilt or up air", "Low", "", ["HymZUcD80pw", 42, 48]],
+  ["combo", "Down tilt → down tilt or grab", "Low", "", ["HymZUcD80pw", 46, 53]],
+  ["combo", "Landing forward air → forward air or down tilt", "Low", "", ["HymZUcD80pw", 57, 64]],
+  ["combo", "Down air → up air", "High", "", ["HymZUcD80pw", 73, 79]],
+  ["string", "Forward air + Gyro follow-up", "", "", ["HymZUcD80pw", 51, 58]],
+  ["string", "Forward air or jab → jab lock", "", "", ["HymZUcD80pw", 62, 71]]
+],
+"Toon Link":[
+  ["string", "Bomb combo extender", "", "", ["iOTs0V28UPU", 216, 229]]
+],
+"Wolf":[
+  ["string", "Landing forward air from ledge → carry across the stage → finisher", "", "", ["iOTs0V28UPU", 225, 242]],
+  ["combo", "Landing forward air → jab, forward tilt, up tilt, dash attack or neutral air", "Low", "", ["Dw88YPhrqFw", 20, 36]],
+  ["combo", "Forward air → forward air → forward air", "Low", "", ["Dw88YPhrqFw", 36, 43]],
+  ["combo", "Forward air → forward air → up air", "Low", "", ["Dw88YPhrqFw", 42, 48]],
+  ["combo", "Up throw → full hop forward air", "Low", "", ["Dw88YPhrqFw", 47, 55]],
+  ["combo", "Up throw → full hop up air", "Low", "", ["Dw88YPhrqFw", 54, 59]],
+  ["combo", "Landing neutral air → jab, forward tilt, up tilt, down tilt or grab", "Low", "", ["Dw88YPhrqFw", 58, 73]],
+  ["combo", "Down throw → dash attack", "Low", "", ["Dw88YPhrqFw", 109, 116]],
+  ["combo", "Down air → up smash", "Mid", "", ["Dw88YPhrqFw", 118, 132]],
+  ["combo", "Falling up air → up air, forward air or back air", "Mid", "", ["Dw88YPhrqFw", 131, 141]],
+  ["combo", "Down throw → Wolf Flash", "Mid", "", ["Dw88YPhrqFw", 150, 156]],
+  ["string", "Neutral air → jab lock", "", "", ["Dw88YPhrqFw", 74, 80]],
+  ["string", "Neutral air → down smash (catches techs)", "", "", ["Dw88YPhrqFw", 79, 92]],
+  ["string", "Down throw → down smash (catches techs)", "", "", ["Dw88YPhrqFw", 93, 107]],
+  ["string", "Forward air → Wolf Flash (you die too)", "", "kill", ["Dw88YPhrqFw", 140, 150]],
+  ["string", "Forward air → back air (at ledge)", "", "kill", ["Dw88YPhrqFw", 163, 171]],
+  ["string", "Forward air → up air → back air", "", "kill", ["Dw88YPhrqFw", 170, 176]],
+  ["string", "Forward air → down air spike", "", "kill", ["Dw88YPhrqFw", 174, 180]]
+],
+"Villager":[
+  ["combo", "Landing neutral air → jab, forward tilt or down tilt", "Low", "", ["D4oTtrqynHg", 15, 24]],
+  ["combo", "Down throw → forward air", "Low", "", ["D4oTtrqynHg", 24, 29]],
+  ["combo", "Falling up air → up air", "Mid", "", ["D4oTtrqynHg", 27, 32]],
+  ["combo", "Falling up air → neutral air, up tilt or up smash", "Mid", "", ["D4oTtrqynHg", 29, 36]],
+  ["combo", "Up smash → up air, neutral air or forward air", "Mid", "", ["D4oTtrqynHg", 35, 45]],
+  ["combo", "Forward air → dash attack", "Mid", "", ["D4oTtrqynHg", 44, 50]],
+  ["combo", "Down air → up air", "High", "kill", ["D4oTtrqynHg", 53, 59]],
+  ["string", "Forward air → jab lock", "", "", ["D4oTtrqynHg", 48, 55]]
+],
+"Mega Man":[
+  ["combo", "Short hop Metal Blade → up tilt", "", "kill", ["QLSL0cpd9jU", 609, 619]],
+  ["string", "Shield → drop Metal Blade behind you → turn around → up tilt", "", "kill", ["QLSL0cpd9jU", 618, 634]]
+],
+"Wii Fit Trainer":[
+  ["combo", "Landing neutral air → neutral air", "50%+ with Deep Breathing"],
+  ["combo", "Landing neutral air → Header", ""],
+  ["combo", "Single-hit neutral air → up smash", "Around 50% with Deep Breathing", "kill"],
+  ["combo", "Jab 3 bury → any strong move", "High", "kill"],
+  ["combo", "Neutral air → up air", "High", "kill"],
+  ["combo", "Neutral air → back air", "High", "kill"],
+  ["combo", "Forward air meteor → back air", "Around 100%, at the ledge", "kill"]
+],
+"Rosalina & Luma":[
+  ["string", "Luma Shot off stage → rapid jab", "", "", ["QLSL0cpd9jU", 634, 648]],
+  ["string", "Run off → jump back → Star Bits → rapid jab", "", "", ["QLSL0cpd9jU", 648, 662]]
+],
+"Little Mac":[
+  ["combo", "Up tilt → up tilt", "Low", "", ["n5X0r1cq5Ow", 74, 86]],
+  ["combo", "Down tilt → Rising Uppercut", "High", "kill", ["n5X0r1cq5Ow", 106, 122]],
+  ["combo", "Up tilt (front hit) → Rising Uppercut", "High", "kill", ["n5X0r1cq5Ow", 146, 160]],
+  ["combo", "Up tilt → KO Punch", "40–50%", "kill", ["n5X0r1cq5Ow", 245, 262]]
+],
+"Greninja":[
+  ["string", "Battlefield platform combo", "", "", ["iOTs0V28UPU", 242, 257]],
+  ["combo", "Landing neutral air → grab", "Low", "", ["HSKg452nA_0", 11, 18]],
+  ["combo", "Down tilt → dash grab", "Low", "", ["HSKg452nA_0", 17, 22]],
+  ["combo", "Down throw → jab", "Low", "", ["HSKg452nA_0", 20, 25]],
+  ["combo", "Down throw → back air", "Mid", "", ["HSKg452nA_0", 23, 29]],
+  ["combo", "Up throw → up air", "Mid", "", ["HSKg452nA_0", 27, 33]],
+  ["combo", "Up tilt → up smash", "Low", "", ["HSKg452nA_0", 32, 37]],
+  ["combo", "Dash attack → up smash", "Low", "", ["HSKg452nA_0", 35, 41]],
+  ["combo", "Back air (land before the last hit) → forward smash", "Low", "", ["HSKg452nA_0", 40, 47]],
+  ["combo", "Neutral air → forward tilt", "Low", "", ["HSKg452nA_0", 45, 50]],
+  ["combo", "Neutral air → up smash", "High", "kill", ["HSKg452nA_0", 49, 55]],
+  ["combo", "Neutral air → forward air", "High", "", ["HSKg452nA_0", 53, 58]],
+  ["combo", "Drag-down up air → down smash", "High", "kill", ["HSKg452nA_0", 56, 63]],
+  ["combo", "Down air → forward air", "Mid", "", ["HSKg452nA_0", 62, 67]],
+  ["combo", "Down tilt → forward air (at ledge)", "High", "kill", ["HSKg452nA_0", 65, 73]],
+  ["combo", "Down tilt → up air", "High", "kill", ["HSKg452nA_0", 71, 77]],
+  ["combo", "Up tilt → up air", "High", "kill", ["HSKg452nA_0", 76, 82]]
+],
+"Mii Brawler":[
+  ["combo", "Neutral air → jab", "Any", "", ["BzOZkOS_scA", 235, 245]],
+  ["combo", "Jab lock → smash attack or combo", "Any", "", ["BzOZkOS_scA", 243, 264]],
+  ["combo", "Up tilt → follow-up", "Low", "", ["BzOZkOS_scA", 304, 316]],
+  ["combo", "Up tilt → up tilt or aerial", "Mid", "", ["BzOZkOS_scA", 315, 325]],
+  ["combo", "Up tilt → up air juggle", "Mid", "", ["BzOZkOS_scA", 319, 333]],
+  ["combo", "Down tilt → combo", "Low–mid", "", ["BzOZkOS_scA", 338, 358]],
+  ["combo", "Neutral air → tech chase up smash", "High", "kill", ["BzOZkOS_scA", 451, 466]],
+  ["combo", "Neutral air → bread and butter → kill confirm", "Any", "", ["BzOZkOS_scA", 569, 590]]
+],
+"Mii Swordfighter":[
+  ["combo", "Down tilt → forward air", "0% to mid", "", ["cIJc_JBQADI", 89, 96]],
+  ["combo", "Down tilt → turnaround back air", "Low–mid", "", ["cIJc_JBQADI", 95, 103]],
+  ["combo", "Reverse up tilt → back air", "Low–mid", "", ["cIJc_JBQADI", 125, 135]],
+  ["combo", "Reverse up tilt → up air", "High", "kill", ["cIJc_JBQADI", 134, 147]],
+  ["combo", "Down throw → up air", "0%", "", ["cIJc_JBQADI", 159, 172]],
+  ["combo", "Down throw → up air (kill)", "About 90%", "kill", ["cIJc_JBQADI", 173, 184]],
+  ["combo", "Down throw → neutral air or forward air", "Low–mid", "", ["cIJc_JBQADI", 209, 216]],
+  ["combo", "Down throw → Hero's Spin (up B, at ledge)", "Any", "kill", ["cIJc_JBQADI", 214, 222]],
+  ["combo", "Gale Strike → up air", "80–90%", "kill", ["cIJc_JBQADI", 261, 272]],
+  ["combo", "Gale Strike → Hero's Spin (up B)", "High", "kill", ["cIJc_JBQADI", 273, 287]],
+  ["combo", "Gale Strike → reversed Hero's Spin off the side", "High", "kill", ["cIJc_JBQADI", 291, 304]],
+  ["combo", "Landing neutral air → forward tilt", "Very low", "", ["cIJc_JBQADI", 335, 340]],
+  ["combo", "Landing neutral air → dash attack", "Low–mid", "", ["cIJc_JBQADI", 338, 345]],
+  ["combo", "Landing neutral air → jab lock → big move", "Mid", "", ["cIJc_JBQADI", 345, 358]],
+  ["combo", "Landing back air → jab lock", "Mid", "", ["cIJc_JBQADI", 357, 368]],
+  ["combo", "Landing back air → forward tilt or dash attack", "Low", "", ["cIJc_JBQADI", 367, 376]],
+  ["combo", "Landing up air → back air", "Any", "kill", ["cIJc_JBQADI", 395, 400]],
+  ["combo", "Landing up air → up air", "Any", "kill", ["cIJc_JBQADI", 397, 403]],
+  ["combo", "Landing up air → Hero's Spin (up B)", "Any", "kill", ["cIJc_JBQADI", 399, 406]],
+  ["combo", "Landing forward air → up tilt", "Any", "", ["cIJc_JBQADI", 430, 441]],
+  ["combo", "Landing forward air → up smash", "About 100%", "kill", ["cIJc_JBQADI", 447, 461]],
+  ["combo", "Landing forward air → forward tilt", "Any", "", ["cIJc_JBQADI", 460, 471]],
+  ["combo", "Landing forward air → dash attack", "Any", "", ["cIJc_JBQADI", 470, 484]],
+  ["combo", "Landing forward air → grounded Hero's Spin (up B)", "High", "kill", ["cIJc_JBQADI", 486, 506]],
+  ["combo", "Landing forward air → aerial Hero's Spin (up B)", "High", "kill", ["cIJc_JBQADI", 509, 528]]
+],
+"Mii Gunner":[
+  ["combo", "Flame Pillar → full Charge Blast", "High", "kill"],
+  ["combo", "Grenade Launch → any strong move", "High", "kill"],
+  ["combo", "Down throw → forward air", "Low", "unchecked"],
+  ["string", "Neutral air → up tilt → up air → up air", "Low", "unchecked"],
+  ["string", "Down throw → forward air → forward air → neutral air", "Low", "unchecked"],
+  ["string", "Laser → grab → down throw → forward air", "Low", "unchecked"],
+  ["string", "Up air → up air → land on platform → up air", "Mid", "unchecked"],
+  ["string", "Neutral air → grab → up throw → up air", "Low", "unchecked"]
+],
+"Palutena":[
+  ["combo", "Neutral air → neutral air → any aerial", "Low", "", ["6w7N3Pn8wNU", 269, 282]],
+  ["combo", "Neutral air → neutral air → neutral air (drift back)", "Low", "", ["6w7N3Pn8wNU", 289, 299]],
+  ["combo", "Neutral air → up air → up air", "Mid", "", ["6w7N3Pn8wNU", 299, 308]],
+  ["combo", "Down throw → forward air, neutral air or back air", "Low", "", ["6w7N3Pn8wNU", 309, 323]],
+  ["combo", "Landing forward air → grab, dash attack, forward air or back air", "Low", "", ["6w7N3Pn8wNU", 363, 374]],
+  ["combo", "Landing forward air → Explosive Flame", "Mid", "", ["6w7N3Pn8wNU", 371, 381]],
+  ["combo", "Falling up air → up air or another aerial", "Mid", "", ["6w7N3Pn8wNU", 415, 427]],
+  ["combo", "Landing down air → any aerial", "Low", "", ["6w7N3Pn8wNU", 444, 456]],
+  ["combo", "Explosive Flame (close) → neutral air, up smash or Autoreticle", "Mid", "", ["6w7N3Pn8wNU", 504, 515]],
+  ["combo", "Explosive Flame (close) → up air", "High", "kill", ["6w7N3Pn8wNU", 511, 520]],
+  ["combo", "Explosive Flame (far) → Autoreticle", "Any", "", ["6w7N3Pn8wNU", 519, 531]],
+  ["string", "Down throw onto a platform → tech chase", "", "", ["6w7N3Pn8wNU", 332, 347]],
+  ["string", "Landing back air → tech chase", "", "", ["6w7N3Pn8wNU", 382, 396]],
+  ["string", "Drag-down up air → grab", "", "", ["6w7N3Pn8wNU", 432, 444]]
+],
+"Pac-Man":[
+  ["combo", "Down air → forward air → forward air", ""],
+  ["combo", "Up throw → short hop up air", ""],
+  ["combo", "Neutral air → jab", ""],
+  ["string", "Bell → hydrant → throw Bell into hydrant → up smash", ""],
+  ["string", "Galaxian → forward air → catch Galaxian → throw Galaxian", ""]
+],
+"Robin":[
+  ["combo", "Arcfire → Levin Sword forward air", "High", "kill"],
+  ["combo", "Arcfire → Levin Sword up air", "High", "kill"],
+  ["combo", "Arcfire → Levin Sword back air", "High", "kill"],
+  ["combo", "Thunder → dash attack", "High", "kill"],
+  ["combo", "Down throw → forward air", "Low", "unchecked"],
+  ["combo", "Down throw → up air", "Low", "unchecked"],
+  ["combo", "Arcfire → grab", "", "unchecked"],
+  ["combo", "Arcfire → dash attack", "", "unchecked"]
+],
+"Shulk":[
+  ["combo", "Buster: down throw → kill follow-up", "High", "kill", ["Gb6c9ufzqhs", 32, 46]],
+  ["combo", "Buster: landing neutral air → turn Buster off → finisher", "80%", "kill", ["Gb6c9ufzqhs", 86, 102]],
+  ["combo", "Speed up air → Smash Monado → double jump up air (Monado Cyclone)", "High", "kill", ["Gb6c9ufzqhs", 168, 188]],
+  ["combo", "Speed neutral air → Air Slash", "80–85%", "kill", ["Gb6c9ufzqhs", 400, 418]],
+  ["combo", "Speed neutral air → Smash Monado Air Slash (dial storage)", "Mid", "kill", ["Gb6c9ufzqhs", 432, 447]]
+],
+"Bowser Jr.":[
+  ["combo", "Down throw → neutral air", "Low", "unchecked"],
+  ["combo", "Down throw → forward air", "Low", "unchecked"],
+  ["combo", "Mechakoopa → forward air", "", "unchecked"],
+  ["combo", "Mechakoopa → back air", "", "unchecked"],
+  ["combo", "Mechakoopa → grab", "", "unchecked"],
+  ["combo", "Clown Kart spin → up air", "", "unchecked"],
+  ["combo", "Clown Kart spin → forward air", "", "unchecked"],
+  ["combo", "Up air → up air", "Low to mid", "unchecked"]
+],
+"Duck Hunt":[
+  ["combo", "Up tilt → up air", "0 to 70%"],
+  ["combo", "Neutral air → full jab combo", "0 to 40%"],
+  ["combo", "Forward throw → forward air", ""],
+  ["combo", "Clay Shooting → forward air", "High", "kill"],
+  ["combo", "Clay Shooting → down air", "High", "kill"]
+],
+"Ryu":[
+  ["combo", "Jab → Shoryuken", "Mid to high", "kill"],
+  ["combo", "Down tilt → Hadoken", "", "unchecked"],
+  ["combo", "Down tilt → Tatsumaki", "", "unchecked"],
+  ["string", "Neutral air → light up tilt → light up tilt → light up tilt → up air → Shoryuken", "Low", "unchecked"],
+  ["string", "Focus Attack → dash → neutral air → light up tilt → light up tilt → Shoryuken", "Low", "unchecked"],
+  ["string", "Light down tilt → light down tilt → light down tilt → heavy down tilt → Shoryuken", "Low", "unchecked"],
+  ["string", "Falling up air → light up tilt → light up tilt → neutral air → Shoryuken", "Low to mid", "unchecked"],
+  ["string", "Down air → light up tilt → light up tilt → up air → Tatsumaki", "Low to mid", "unchecked"]
+],
+"Ken":[
+  ["combo", "Jab 1 → jab 2 → Shoryuken", ""],
+  ["combo", "Down air → light up tilt → up air", "From about 57%"],
+  ["combo", "Sour forward air → light up tilt → up air", "From about 57%"],
+  ["combo", "Jab → Shoryuken", "Mid to high", "kill"],
+  ["combo", "Fast-fall up air → heavy Shoryuken", "High", "kill"],
+  ["combo", "Up air → medium Shoryuken", "High", "kill"],
+  ["string", "Neutral air → short hop down air → light up tilt → fast-fall up air → full hop up air → full hop up air → medium Shoryuken", "Around 55%, ladder"],
+  ["string", "Neutral air → short hop down air → light up tilt → collarbone kick → jab → heavy Shoryuken", "Around 40%"],
+  ["string", "Focus Attack → sour forward air → short hop down air → light up tilt → jab → heavy Shoryuken", "With max rage"],
+  ["string", "Full hop neutral air → fast-fall up air → full hop neutral air → fast-fall up air → full hop down air", "Around 45%"],
+  ["string", "Full hop neutral air → fast-fall up air → full hop neutral air → fast-fall neutral air → forward smash", "Around 45%"],
+  ["string", "Neutral air → short hop fast-fall down air → fast-fall up air → heavy Shoryuken", ""],
+  ["string", "Neutral air → short hop fast-fall down air → fast-fall up air → back air", ""],
+  ["string", "Neutral air → short hop fast-fall down air → fast-fall up air → neutral air", ""],
+  ["string", "Jab → collarbone kick → down smash → Hadoken", "0%, beaten by SDI up"],
+  ["string", "Jab → collarbone kick → down smash → Tatsumaki", "0%, beaten by SDI up"],
+  ["string", "Jab → collarbone kick → down smash → roundhouse kick", "0%, beaten by SDI up"],
+  ["string", "Collarbone kick → down smash → Hadoken", "Low, beaten by SDI up"],
+  ["string", "Collarbone kick → down smash → Tatsumaki", "Low, beaten by SDI up"],
+  ["string", "Collarbone kick → down smash → roundhouse kick", "Low, beaten by SDI up"],
+  ["string", "Jab → collarbone kick → short hop down air", "Beaten by SDI"],
+  ["string", "Jab → collarbone kick → back air", "Beaten by SDI"],
+  ["string", "Light down tilt → heavy down tilt → Hadoken", "Low"],
+  ["string", "Light forward tilt → back air → Focus Attack", "0%"],
+  ["string", "Collarbone kick → dash attack", "Beaten by SDI away"],
+  ["string", "Collarbone kick → up air", "Beaten by SDI away"],
+  ["string", "Collarbone kick → roundhouse kick", "Beaten by SDI away"],
+  ["string", "Collarbone kick → forward smash", "High, beaten by SDI"],
+  ["string", "Collarbone kick → heavy Shoryuken", "High, beaten by SDI"]
+],
+"Cloud":[
+  ["combo", "Up tilt → up tilt", "Low", "", ["l6PbAxFHJrY", 16, 24]],
+  ["combo", "Up tilt → neutral air", "Low", "", ["l6PbAxFHJrY", 22, 27]],
+  ["combo", "Back air, forward air, neutral air or down air → Cross Slash", "Low", "", ["l6PbAxFHJrY", 25, 40]],
+  ["combo", "Landing aerial → Limit Cross Slash", "High", "kill", ["l6PbAxFHJrY", 38, 46]],
+  ["combo", "Forward air → up tilt", "Low", "", ["l6PbAxFHJrY", 44, 50]],
+  ["combo", "Down tilt → up tilt", "Low", "", ["l6PbAxFHJrY", 50, 55]],
+  ["combo", "Down tilt → up air", "Mid", "", ["l6PbAxFHJrY", 54, 59]],
+  ["combo", "Up tilt → up air", "Mid", "", ["l6PbAxFHJrY", 57, 62]],
+  ["combo", "Neutral air or forward air → down smash", "Low", "", ["l6PbAxFHJrY", 62, 70]],
+  ["combo", "Back air, forward air or neutral air → dash attack", "Low", "", ["l6PbAxFHJrY", 69, 78]],
+  ["combo", "Auto-cancel down air → up air or forward air spike", "Mid", "", ["l6PbAxFHJrY", 77, 87]],
+  ["combo", "Auto-cancel down air → back air", "High", "kill", ["l6PbAxFHJrY", 84, 90]],
+  ["combo", "Limit down air → Climbhazzard or Finishing Touch", "High", "kill", ["l6PbAxFHJrY", 88, 98]],
+  ["combo", "Up tilt → up air or neutral air", "Mid", "", ["ypuPrTACTsQ", 284, 296]],
+  ["combo", "Down tilt (late hit) → up tilt or Climbhazzard", "Low", "", ["ypuPrTACTsQ", 346, 356]],
+  ["combo", "Down tilt (late hit) → up air or neutral air", "Mid", "", ["ypuPrTACTsQ", 354, 364]],
+  ["combo", "Fast-fall forward air → jab, grab or down tilt", "Low", "", ["ypuPrTACTsQ", 548, 557]],
+  ["combo", "Fast-fall forward air → down smash, Cross Slash or Climbhazzard", "Low", "", ["ypuPrTACTsQ", 555, 565]],
+  ["combo", "Forward air → back air, neutral air or forward air", "Mid", "", ["ypuPrTACTsQ", 563, 573]],
+  ["combo", "Fast-fall back air → jab, tilt or another aerial", "Low", "", ["ypuPrTACTsQ", 621, 633]]
+],
+"Corrin":[
+  ["combo", "Landing neutral air → forward air, Dragon Lunge or up tilt", "Low", "", ["u1OKzvIXNPk", 276, 298]],
+  ["combo", "Neutral air → full hop back air or up air", "High", "kill", ["u1OKzvIXNPk", 305, 326]],
+  ["combo", "Full hop forward air → landing neutral air or up air", "Low", "", ["u1OKzvIXNPk", 347, 363]],
+  ["combo", "Landing forward air → any aerial", "Mid", "", ["u1OKzvIXNPk", 374, 396]],
+  ["combo", "Landing reverse up air → any aerial", "Mid", "", ["u1OKzvIXNPk", 464, 488]],
+  ["combo", "Neutral air or forward air → back air", "High", "kill", ["u1OKzvIXNPk", 556, 578]],
+  ["combo", "Up tilt → up tilt", "Low", "", ["u1OKzvIXNPk", 679, 691]],
+  ["combo", "Down tilt → up tilt", "25–30%", "", ["u1OKzvIXNPk", 741, 760]],
+  ["combo", "Down tilt → up air", "110%", "kill", ["u1OKzvIXNPk", 761, 775]],
+  ["string", "Landing down air → Dragon Lunge (tech chase)", "", "", ["u1OKzvIXNPk", 586, 600]]
+],
+"Bayonetta":[
+  ["combo", "Witch Twist → After Burner Kick", "Any", "", ["ONwKPTNgXE0", 336, 348]],
+  ["combo", "Witch Twist → After Burner Kick → double jump → Witch Twist → aerial", "Low", "", ["ONwKPTNgXE0", 345, 363]],
+  ["combo", "Any combo starter → Witch Twist", "Any", "", ["ONwKPTNgXE0", 361, 384]],
+  ["combo", "Jump-cancel Witch Twist → ladder combo", "High", "kill", ["ONwKPTNgXE0", 412, 436]],
+  ["combo", "Heel Slide → up tilt → After Burner Kick → Witch Twist", "Low", "", ["ONwKPTNgXE0", 494, 508]],
+  ["combo", "Heel Slide → Witch Twist", "High", "", ["ONwKPTNgXE0", 505, 515]],
+  ["combo", "Heel Slide → forward air", "Low", "", ["ONwKPTNgXE0", 512, 522]],
+  ["combo", "Heel Slide → up air or neutral air", "Mid", "", ["ONwKPTNgXE0", 521, 532]]
+],
+"Inkling":[
+  ["combo", "Up throw → up air", "Low", "", ["desjqDMrO0I", 20, 26]],
+  ["combo", "Up throw → neutral air", "Low", "", ["desjqDMrO0I", 24, 30]],
+  ["combo", "Down throw → neutral air → forward air", "Low", "", ["desjqDMrO0I", 27, 36]],
+  ["combo", "Down throw → double neutral air → down tilt", "Low", "", ["desjqDMrO0I", 34, 42]],
+  ["combo", "Landing forward air, back air or neutral air → jab", "Low", "", ["desjqDMrO0I", 39, 47]],
+  ["combo", "Neutral air → down tilt", "Low", "", ["desjqDMrO0I", 46, 52]],
+  ["combo", "Up tilt → neutral air", "20%+", "", ["desjqDMrO0I", 50, 57]],
+  ["combo", "Back air → grab", "Low", "", ["desjqDMrO0I", 56, 62]],
+  ["combo", "Back air → back air", "Low", "", ["desjqDMrO0I", 60, 66]],
+  ["combo", "Landing up air → up air", "Mid", "", ["desjqDMrO0I", 103, 110]],
+  ["combo", "Landing up air → grab", "Mid", "", ["desjqDMrO0I", 109, 115]],
+  ["combo", "Landing up air → smash attack", "High", "kill", ["desjqDMrO0I", 111, 119]],
+  ["combo", "Up throw → up air (Boo-yah)", "High", "kill", ["desjqDMrO0I", 118, 130]],
+  ["string", "Back air → missed tech → jab lock or Splat Roller", "", "", ["desjqDMrO0I", 69, 85]]
+],
+"Ridley":[
+  ["string", "Neutral air (onto platform) → up smash", "", "kill", ["QLSL0cpd9jU", 808, 821]]
+],
+"Simon":[
+  ["combo", "Holy Water → forward smash", "High", "kill"],
+  ["combo", "Late down air → Uppercut", "High", "kill"],
+  ["combo", "Late Cross → up smash", "High", "kill"],
+  ["combo", "Holy Water → dash attack", "", "unchecked"],
+  ["combo", "Holy Water → grab", "", "unchecked"],
+  ["combo", "Holy Water → up special", "", "unchecked"],
+  ["combo", "Cross → dash attack", "", "unchecked"],
+  ["string", "Cross → neutral air → grab → up throw → up air", "Low", "unchecked"]
+],
+"Richter":[
+  ["combo", "Holy Water → forward smash", "High", "kill"],
+  ["combo", "Late down air → Uppercut", "High", "kill"],
+  ["combo", "Late Cross → up smash", "High", "kill"],
+  ["combo", "Holy Water → dash attack", "", "unchecked"],
+  ["combo", "Holy Water → grab", "", "unchecked"],
+  ["combo", "Holy Water → up special", "", "unchecked"],
+  ["combo", "Cross → dash attack", "", "unchecked"],
+  ["string", "Cross → neutral air → grab → up throw → up air", "Low", "unchecked"]
+],
+"King K. Rool":[
+  ["combo", "Landing forward air → jab or forward tilt", "Low", "", ["c86AKdXnVvg", 12, 21]],
+  ["combo", "Landing neutral air → jab, up tilt or forward tilt", "Low", "", ["c86AKdXnVvg", 20, 28]],
+  ["combo", "Landing down air → neutral air, forward air or up tilt", "Low", "", ["c86AKdXnVvg", 26, 37]],
+  ["combo", "Landing down air → up smash or up air", "High", "kill", ["c86AKdXnVvg", 36, 44]],
+  ["combo", "Down throw → up tilt (be fast)", "High", "kill", ["c86AKdXnVvg", 49, 57]],
+  ["string", "Down throw → read their escape → forward air", "", "", ["c86AKdXnVvg", 42, 51]]
+],
+"Isabelle":[
+  ["combo", "Lloid Trap → up air or slingshot", "Mid", "", ["ncCki7BVd3k", 196, 208]],
+  ["combo", "Jab → reverse up tilt", "Mid", "", ["ncCki7BVd3k", 326, 335]],
+  ["combo", "Jab → forward tilt or down smash (at ledge)", "High", "kill", ["ncCki7BVd3k", 334, 343]],
+  ["combo", "Ledge jab loop → down smash", "50–60%", "kill", ["ncCki7BVd3k", 359, 375]],
+  ["combo", "Up tilt → up tilt", "Low", "", ["ncCki7BVd3k", 406, 416]],
+  ["combo", "Up tilt → up air", "High", "kill", ["ncCki7BVd3k", 412, 430]],
+  ["combo", "Dash attack → slingshot, up air or up tilt", "Low", "", ["ncCki7BVd3k", 472, 494]],
+  ["combo", "Late neutral air or down air → forward smash", "High", "kill", ["ncCki7BVd3k", 517, 533]],
+  ["combo", "Up smash → up air", "Low", "", ["ncCki7BVd3k", 547, 559]],
+  ["combo", "Rising slingshot → slingshot", "Low", "", ["ncCki7BVd3k", 622, 637]],
+  ["combo", "Landing slingshot → dash attack or slingshot", "Low", "", ["ncCki7BVd3k", 643, 662]],
+  ["string", "Ledge jab loop: jab → tiny walk → jab", "", "", ["ncCki7BVd3k", 340, 361]]
+],
+"Incineroar":[
+  ["combo", "Up tilt → up air string", "Mid", "", ["GZCFkgFT8EE", 293, 311]],
+  ["combo", "Down tilt → any follow-up", "Any", "", ["GZCFkgFT8EE", 319, 328]],
+  ["combo", "Down tilt → kill move (at ledge)", "High", "kill", ["GZCFkgFT8EE", 324, 345]],
+  ["combo", "Landing neutral air → grab, dash attack or down tilt", "Any", "", ["GZCFkgFT8EE", 519, 541]],
+  ["combo", "Any starter → forward air", "High", "kill", ["GZCFkgFT8EE", 622, 637]],
+  ["combo", "Any starter → back air", "High", "kill", ["GZCFkgFT8EE", 673, 690]],
+  ["combo", "Landing up air → follow-up", "Any", "", ["GZCFkgFT8EE", 716, 730]],
+  ["string", "Up air → up air → up air (platform juggle)", "", "", ["GZCFkgFT8EE", 756, 772]]
+],
+"Piranha Plant":[
+  ["combo", "Down throw → forward air or up air", "Low", "", ["8JtV4p_bCLI", 10, 18]],
+  ["combo", "Landing neutral air → grab", "Low", "", ["8JtV4p_bCLI", 17, 23]],
+  ["combo", "Landing neutral air → forward tilt or down tilt", "Low", "", ["8JtV4p_bCLI", 21, 27]],
+  ["combo", "Down tilt → forward air, neutral air, forward tilt or up air", "Low", "", ["8JtV4p_bCLI", 26, 35]],
+  ["combo", "Up tilt → up tilt", "Low", "", ["8JtV4p_bCLI", 34, 39]],
+  ["combo", "Up tilt → up air, forward air or neutral air", "Low", "", ["8JtV4p_bCLI", 37, 44]],
+  ["combo", "Landing up air → up air or neutral air", "Mid", "", ["8JtV4p_bCLI", 42, 48]],
+  ["combo", "Landing up air → up tilt or Ptooie", "Mid", "", ["8JtV4p_bCLI", 47, 52]],
+  ["combo", "Down air → up air, neutral air or Ptooie", "Mid", "", ["8JtV4p_bCLI", 51, 60]],
+  ["combo", "Down air → up smash", "High", "kill", ["8JtV4p_bCLI", 57, 64]]
+],
+"Joker":[
+  ["string", "Drag-down up airs up and down the platforms", "", "", ["iOTs0V28UPU", 149, 162]],
+  ["combo", "Down throw → forward air → dash grab or dash attack", "0%", "", ["rVQBoMSains", 7, 14]],
+  ["combo", "Up throw → up air (drag down) → keep comboing", "0%", "", ["rVQBoMSains", 12, 23]],
+  ["combo", "Neutral air → down tilt, forward tilt, dash attack or grab", "0%", "", ["rVQBoMSains", 22, 31]],
+  ["combo", "Arsene: forward air (first hit) → down air, neutral air or back air", "Mid", "", ["rVQBoMSains", 57, 66]],
+  ["combo", "Forward air (first hit) → back air", "High", "kill", ["rVQBoMSains", 163, 179]],
+  ["string", "Footstool → down gun (rainstorm) → grab", "", "", ["rVQBoMSains", 198, 214]],
+  ["string", "Up throw → up air (drag down) → pratfall → freestyle", "", "", ["rVQBoMSains", 233, 250]]
+],
+"Hero":[
+  ["combo", "Down throw → up tilt", "Low", "", ["uDmTAAwYhLg", 19, 25]],
+  ["combo", "Down throw → up air → up air", "Low", "", ["uDmTAAwYhLg", 24, 31]],
+  ["combo", "Down throw → neutral air or forward air", "Low", "", ["uDmTAAwYhLg", 29, 36]],
+  ["combo", "Up throw → neutral air", "0%", "", ["uDmTAAwYhLg", 35, 41]],
+  ["combo", "Neutral air → forward air", "Low", "", ["uDmTAAwYhLg", 40, 46]],
+  ["combo", "Landing forward air (weak hit) → grab", "Low", "", ["uDmTAAwYhLg", 44, 50]],
+  ["combo", "Landing forward air → jab or forward tilt", "Low", "", ["uDmTAAwYhLg", 49, 57]],
+  ["combo", "Falling up air → up tilt, up air or forward air", "Mid", "", ["uDmTAAwYhLg", 56, 67]],
+  ["combo", "Falling up air → down air spike", "Mid", "kill", ["uDmTAAwYhLg", 66, 72]],
+  ["combo", "Falling up air (reversed) → back air", "Mid", "", ["uDmTAAwYhLg", 71, 76]],
+  ["combo", "Falling up air → forward smash or up smash", "Mid", "kill", ["uDmTAAwYhLg", 75, 87]],
+  ["combo", "Falling up air → Frizz (at ledge)", "30%", "kill", ["uDmTAAwYhLg", 88, 96]],
+  ["combo", "Down air (grounded opponent) → neutral air, up tilt or up smash", "Mid", "kill", ["uDmTAAwYhLg", 96, 108]],
+  ["combo", "Up special → back air or down air", "Mid", "", ["uDmTAAwYhLg", 109, 117]],
+  ["combo", "Up special → reverse Frizz", "20%", "kill", ["uDmTAAwYhLg", 116, 127]]
+],
+"Banjo & Kazooie":[
+  ["combo", "Landing neutral air → grab", "Low", "", ["wbBrh59Xdh4", 20, 25]],
+  ["combo", "Down throw → reverse Rear Egg", "Any", "", ["wbBrh59Xdh4", 24, 31]],
+  ["combo", "Rear Egg → forward air or back air", "Mid", "", ["wbBrh59Xdh4", 30, 40]],
+  ["combo", "Rear Egg → Wonderwing", "High", "kill", ["wbBrh59Xdh4", 38, 45]],
+  ["combo", "Down throw → Wonderwing", "High", "kill", ["wbBrh59Xdh4", 43, 51]],
+  ["combo", "Falling up air → up tilt, up smash, neutral air, forward air or back air", "Mid", "", ["wbBrh59Xdh4", 50, 66]]
+],
+"Terry":[
+  ["combo", "Jab → jab → Power Dunk", "", "kill", ["QLSL0cpd9jU", 898, 908]],
+  ["combo", "Jab → jab → strong Rising Tackle", "", "kill", ["QLSL0cpd9jU", 909, 923]]
+],
+"Byleth":[
+  ["combo", "Down tilt → up air", "", "", ["QLSL0cpd9jU", 921, 929]]
+],
+"Min Min":[
+  ["string", "Back throw → forward smash", "", "kill", ["QLSL0cpd9jU", 938, 950]]
+],
+"Steve":[
+  ["combo", "Up tilt → back air", "", "kill", ["QLSL0cpd9jU", 961, 971]]
+],
+"Sephiroth":[
+  ["string", "Shadow Flare → down smash (shield break) → full charge neutral special", "", "kill", ["QLSL0cpd9jU", 971, 985]],
+  ["string", "Shield break → full charge neutral special → forward smash", "0%", "kill", ["QLSL0cpd9jU", 985, 1001]]
+],
+"Pyra":[
+  ["combo", "Down throw → up air", "Low", "", ["P4NX7gp0dZc", 16, 21]],
+  ["combo", "Down throw → neutral air or back air", "Low", "", ["P4NX7gp0dZc", 19, 26]],
+  ["combo", "Down throw → up special", "Low", "", ["P4NX7gp0dZc", 24, 29]],
+  ["combo", "Down tilt → back air", "Low", "", ["P4NX7gp0dZc", 27, 34]],
+  ["combo", "Down tilt → up air or up special", "Mid", "", ["P4NX7gp0dZc", 32, 38]],
+  ["combo", "Falling up air → up air", "Mid", "", ["P4NX7gp0dZc", 37, 42]],
+  ["combo", "Down air → forward air or neutral air", "Low", "", ["P4NX7gp0dZc", 40, 48]],
+  ["combo", "Down air → up air or up smash", "High", "kill", ["P4NX7gp0dZc", 46, 53]],
+  ["combo", "Landing neutral air → grab", "Low", "", ["P4NX7gp0dZc", 51, 57]],
+  ["combo", "Landing neutral air → up smash or forward smash", "High", "kill", ["P4NX7gp0dZc", 55, 63]]
+],
+"Mythra":[
+  ["combo", "Down throw → up air, neutral air or up special", "Low", "", ["P4NX7gp0dZc", 63, 74]],
+  ["combo", "Up tilt → up smash", "Mid", "", ["P4NX7gp0dZc", 73, 78]],
+  ["combo", "Up tilt → up tilt, up air, neutral air or forward air", "Low", "", ["P4NX7gp0dZc", 76, 84]],
+  ["combo", "Down tilt → up smash", "Mid", "", ["P4NX7gp0dZc", 83, 88]],
+  ["combo", "Down tilt → up air or up tilt", "Low", "", ["P4NX7gp0dZc", 86, 92]],
+  ["combo", "Back air → back air or up air", "Mid", "", ["P4NX7gp0dZc", 91, 98]],
+  ["combo", "Landing up air → up air", "Mid", "", ["P4NX7gp0dZc", 97, 102]],
+  ["combo", "Landing up air → back air, forward air or up special", "High", "", ["P4NX7gp0dZc", 100, 111]]
+],
+"Kazuya":[
+  ["string", "Beginner Kazuya damage combo", "", "", ["iOTs0V28UPU", 187, 201]]
+],
+"Sora":[
+  ["combo", "Neutral air (first hit) → up tilt or neutral air", "Low", "", ["-J15FZnCiCU", 288, 301]],
+  ["combo", "Neutral air (first hit) → forward smash or up smash", "High", "kill", ["-J15FZnCiCU", 326, 335]],
+  ["combo", "Forward air (first hit) → down tilt", "Low", "", ["-J15FZnCiCU", 380, 392]],
+  ["combo", "Forward air (first hit) → forward smash", "High", "kill", ["-J15FZnCiCU", 390, 408]],
+  ["combo", "Back air → dash attack, jab or grab", "Low", "", ["-J15FZnCiCU", 487, 506]],
+  ["combo", "Landing up air → up tilt", "Low", "", ["-J15FZnCiCU", 524, 542]],
+  ["combo", "Landing up air → double jump up air → Aerial Sweep", "Mid", "", ["-J15FZnCiCU", 547, 561]],
+  ["string", "Neutral air loop (fast fall the second hit)", "", "", ["-J15FZnCiCU", 310, 328]],
+  ["string", "Neutral air and forward air loops across the stage", "", "", ["-J15FZnCiCU", 428, 452]]
+]
+};
+// Fighter pictures come from each video's YouTube thumbnail (1280 x 720), cropped to a square: [left, top, size].
+// Fighters stand on the left by default. These ones stand on the right:
+const onRight=['Young Link','Luigi','Bayonetta','Sheik','Ryu','Lucas','Link','King K. Rool','Wolf','Little Mac','Jigglypuff','Min Min','Mewtwo','Meta Knight','Palutena','Mega Man','Incineroar','King Dedede','Wario','Mario','Yoshi','Shulk','Robin','Chrom','Villager','Zelda','Banjo & Kazooie','Hero','Bowser Jr.','Captain Falcon','Falco'];
+const crops={
+  'Pyra':[10,0,500],'Mythra':[290,0,450],'Simon':[0,20,500],'Richter':[235,0,500],'Lucina':[0,10,410],'Marth':[215,0,500],
+  'Pit':[525,155,565],'Dark Pit':[760,0,520],'Mii Gunner':[0,60,420],'Mii Brawler':[165,150,500],'Mii Swordfighter':[370,60,368],
+  'Ivysaur':[0,0,265],'Squirtle':[222,0,200],'Charizard':[378,0,350],'Daisy':[215,0,275],'Isabelle':[230,60,510],'Zero Suit Samus':[190,0,525]
+};
+/* ---------- END OF CONTENT ---------- */
+
+const $=i=>document.getElementById(i),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+// generic placeholder poses
+const pose=['M100 92V160M100 108L62 128L78 92M100 108L150 100M100 160L70 238M100 160L138 196L132 240','M96 92L106 158M98 106L58 88L50 122M98 106L146 74M106 158L64 188L70 240M106 158L156 214','M104 92L92 156M102 106L146 128L160 96M102 106L52 126M92 156L160 150M92 156L82 240','M100 92V156M100 106L60 66M100 106L142 68M100 156L62 186L84 226M100 156L142 182L122 226'];
+const art=i=>`<svg class="f" viewBox="0 0 200 250" aria-hidden="true"><circle cx="100" cy="62" r="21"/><path d="${pose[i%4]}"/></svg>`;
+const swap=e=>{if(e.src.includes('hq720'))e.src=e.src.replace('hq720','mqdefault');else e.remove()};
+const thumb=f=>{const[x,y,z]=crops[f.name]||[onRight.includes(f.name)?560:0,0,720],q=v=>(v/z*100).toFixed(2)+'%';
+  return `${art(f.i)}<img src="https://i.ytimg.com/vi/${f.pic}/hq720.jpg" alt="" loading="lazy" style="width:${q(1280)};left:-${q(x)};top:-${q(y)}">`};
+// load and error do not bubble, so listen on the way down
+addEventListener('load',e=>{if(e.target.tagName==='IMG')e.target.previousElementSibling.style.visibility='hidden'},true);
+addEventListener('error',e=>{if(e.target.tagName==='IMG')swap(e.target)},true);
+const F=roster.map(([n,name],i)=>({n,name,i,id:slug(name),pic:pics[name],words:combos[name]||[]}));
+
+$('grid').innerHTML=F.map(f=>`<a class="card" href="#${f.id}"><div class="pic">${thumb(f)}</div><span class="nm">${esc(f.name)}</span></a>`).join('');
+const cards=[...$('grid').children];
+const filter=()=>{const v=slug($('q').value);let k=0;cards.forEach((e,i)=>{const ok=F[i].id.includes(v);e.hidden=!ok;k+=ok});$('none').hidden=k>0;try{sessionStorage.q=$('q').value}catch{}};
+try{$('q').value=sessionStorage.q||''}catch{}
+filter();$('q').addEventListener('input',filter);
+
+let y=0,view='menu';
+const show=v=>{if(v!=='clip')$('screen').replaceChildren();if(view==='menu'&&v!=='menu')y=scrollY;for(const m of['menu','fighter','clip'])$(m).hidden=m!==v;scrollTo(0,v==='menu'?y:0);view=v};
+const route=()=>{
+  const h=location.hash.slice(1),m=h.match(/^(.+)-combo-(\d+)$/),f=F.find(x=>x.id===(m?m[1]:h));
+  if(!f)return show('menu');
+  const c=m&&f.words[m[2]-1];
+  if(c){
+    const n=f.words.length,k=+m[2],to=j=>`#${f.id}-combo-${(j-1+n)%n+1}`,file=`clips/${f.id}/${slug(c[1])}.mp4`;
+    $('cb').href='#'+f.id;$('cb').textContent='← '+f.name+' combos';
+    // the clip of this combo, or the placeholder until its file is added
+    const vid=document.createElement('video');
+    Object.assign(vid,{muted:true,loop:true,autoplay:true,playsInline:true,controls:true,src:file});
+    const yt=c[4],inApp=/claude/.test(location.hostname);
+    vid.onerror=()=>{
+      if(!vid.isConnected)return;
+      if(!yt||inApp){$('screen').innerHTML=art(f.i+k)+`<p>${yt?'Clip plays on your site, not in this preview':'Video goes here'}</p>`;return}
+      const e=document.createElement('iframe');
+      Object.assign(e,{title:c[1],allow:'autoplay; fullscreen; encrypted-media',allowFullscreen:true,referrerPolicy:'strict-origin-when-cross-origin'});
+      e.src=`https://www.youtube.com/embed/${yt[0]}?start=${yt[1]}&end=${yt[2]}&autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+      e.onload=()=>e.contentWindow.postMessage('{"event":"listening","id":1}','*');
+      e.clip=yt;$('screen').replaceChildren(e);
+    };
+    $('screen').replaceChildren(vid);
+    $('cn').textContent=c[1];
+    $('cm').textContent=[c[0]==='string'?'String':'Combo',/kill/.test(c[3])&&'Kill confirm',c[2],/unchecked/.test(c[3])&&'Not checked yet'].filter(Boolean).join('. ');
+    $('pv').href=to(k-1);$('nx').href=to(k+1);return show('clip');
+  }
+  $('fn').textContent=f.name;
+  $('lists').innerHTML=[['combo','Combos'],['string','Strings']].filter(([t])=>f.words.some(c=>c[0]===t)).map(([t,l])=>`<section><h2>${l}</h2>${f.words.map((c,i)=>c[0]===t?`<a class="row" href="#${f.id}-combo-${i+1}"><b>${esc(c[1])}</b></a>`:'').join('')}</section>`).join('');
+  show('fighter');
+};
+// when a YouTube clip reaches its end, jump back to its start
+addEventListener('message',m=>{
+  const e=document.querySelector('#screen iframe');
+  if(!e||m.source!==e.contentWindow||m.origin!=='https://www.youtube.com')return;
+  let d;try{d=JSON.parse(m.data)}catch{return}
+  if((d.info?.playerState??(d.event==='onStateChange'?d.info:null))!==0)return;
+  for(const[func,args]of[['seekTo',[e.clip[1],true]],['playVideo',[]]])m.source.postMessage(JSON.stringify({event:'command',func,args}),m.origin);
+});
+addEventListener('hashchange',route);route();
+}
+</script></body></html>
