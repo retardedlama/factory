@@ -57,15 +57,26 @@ svg.f{display:block;width:100%;height:100%;fill:none;stroke:var(--soft);stroke-w
 <style>
 #clip .w{max-width:900px;padding-block:8px 56px}
 #screen{aspect-ratio:16/9;border-radius:20px;overflow:hidden;position:relative;background:var(--tile);color:var(--soft)}
-#screen iframe,#screen video{display:block;width:100%;height:100%;border:0;object-fit:contain}
+#screen iframe,#screen video,#screen img{display:block;width:100%;height:100%;border:0;object-fit:contain}
 #screen svg{position:absolute;inset:8% 0 0;height:92%}
 #screen p{position:absolute;left:14px;top:10px;margin:0;font-weight:600;font-size:15px}
 #clip h1{font-size:26px;padding-top:20px}
 #cm{color:var(--soft);margin:6px 0 22px}
 .nav{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.nav a{min-height:52px;display:grid;place-items:center;border-radius:16px;font-weight:600;background:var(--tile)}
+.nav a,#big{min-height:52px;display:grid;place-items:center;border-radius:16px;font-weight:600;background:var(--tile)}
+#big,#shut{font:inherit;font-weight:600;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#big{grid-column:1/-1}
+#screen img{cursor:zoom-in}
+.full{overflow:hidden}
+.full #stage{position:fixed;top:0;left:0;z-index:9;width:100vw;height:100vh;width:100dvw;height:100dvh;background:#000;display:grid;place-items:center}
+.full #screen{border-radius:0;background:#000;width:min(100dvw,100dvh*16/9)}
+.full #shut{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:14px;background:#333;color:#fff;font-size:20px}
+@media (orientation:portrait){
+.full #stage{width:100dvh;height:100dvw;transform-origin:0 0;transform:translateX(100dvw) rotate(90deg)}
+.full #screen{width:min(100dvh,100dvw*16/9)}
+}
 </style>
-<div class="w"><a class="back" id="cb"></a><div id="screen"></div><h1 id="cn"></h1><p id="cm"></p><div class="nav"><a id="pv">Previous combo</a><a id="nx">Next combo</a></div></div>
+<div class="w"><a class="back" id="cb"></a><div id="stage"><div id="screen"></div><button id="shut" aria-label="Close full screen" hidden>✕</button></div><h1 id="cn"></h1><p id="cm"></p><div class="nav"><button id="big">Full screen</button><a id="pv">Previous combo</a><a id="nx">Next combo</a></div></div>
 </main>
 
 <script>
@@ -1328,8 +1339,8 @@ const swap=e=>{if(e.src.includes('hq720'))e.src=e.src.replace('hq720','mqdefault
 const thumb=f=>{const[x,y,z]=crops[f.name]||[onRight.includes(f.name)?560:0,0,720],q=v=>(v/z*100).toFixed(2)+'%';
   return `${art(f.i)}<img src="https://i.ytimg.com/vi/${f.pic}/hq720.jpg" alt="" loading="lazy" style="width:${q(1280)};left:-${q(x)};top:-${q(y)}">`};
 // load and error do not bubble, so listen on the way down
-addEventListener('load',e=>{if(e.target.tagName==='IMG')e.target.previousElementSibling.style.visibility='hidden'},true);
-addEventListener('error',e=>{if(e.target.tagName==='IMG')swap(e.target)},true);
+addEventListener('load',e=>{if(e.target.tagName==='IMG'&&!e.target.closest('#screen'))e.target.previousElementSibling.style.visibility='hidden'},true);
+addEventListener('error',e=>{if(e.target.tagName==='IMG'&&!e.target.closest('#screen'))swap(e.target)},true);
 const F=roster.map(([n,name],i)=>({n,name,i,id:slug(name),pic:pics[name],words:combos[name]||[]}));
 
 $('grid').innerHTML=F.map(f=>`<a class="card" href="#${f.id}"><div class="pic">${thumb(f)}</div><span class="nm">${esc(f.name)}</span></a>`).join('');
@@ -1348,19 +1359,28 @@ const route=()=>{
     const n=f.words.length,k=+m[2],to=j=>`#${f.id}-combo-${(j-1+n)%n+1}`,file=`clips/${f.id}/${slug(c[1])}.mp4`;
     $('cb').href='#'+f.id;$('cb').textContent='← '+f.name+' combos';
     // the clip of this combo, or the placeholder until its file is added
-    const gif=c[4]?.[0]==='gif'&&c[4][1],vid=document.createElement('video');
-    Object.assign(vid,{muted:true,loop:true,autoplay:true,playsInline:true,controls:true,src:gif?`https://media.giphy.com/media/${gif}/giphy.mp4`:file});
-    const yt=c[4],inApp=/claude/.test(location.hostname);
-    vid.onerror=()=>{
-      if(!vid.isConnected)return;
-      if(!yt||inApp){$('screen').innerHTML=art(f.i+k)+`<p>${yt?'Clip plays on your site, not in this preview':'Video goes here'}</p>`;return}
+    const yt=c[4],gif=yt?.[0]==='gif'&&yt[1],inApp=/claude/.test(location.hostname);
+    const blank=t=>$('screen').innerHTML=art(f.i+k)+`<p>${t}</p>`;
+    const frame=src=>{
       const e=document.createElement('iframe');
-      Object.assign(e,{title:c[1],allow:'autoplay; fullscreen; encrypted-media',allowFullscreen:true,referrerPolicy:'strict-origin-when-cross-origin'});
-      e.src=gif?`https://giphy.com/embed/${gif}`:`https://www.youtube.com/embed/${yt[0]}?start=${yt[1]}&end=${yt[2]}&autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
-      if(!gif)e.onload=()=>e.contentWindow.postMessage('{"event":"listening","id":1}','*');
-      e.clip=yt;$('screen').replaceChildren(e);
+      Object.assign(e,{title:c[1],allow:'autoplay; fullscreen; encrypted-media',allowFullscreen:true,referrerPolicy:'strict-origin-when-cross-origin',src});
+      $('screen').replaceChildren(e);return e;
     };
-    $('screen').replaceChildren(vid);
+    if(gif&&!inApp){
+      const e=new Image();e.alt=c[1];
+      e.onerror=()=>e.isConnected&&frame(`https://giphy.com/embed/${gif}`);
+      e.src=`https://media.giphy.com/media/${gif}/giphy.webp`;$('screen').replaceChildren(e);
+    }else if(yt&&!inApp){
+      const e=frame(`https://www.youtube.com/embed/${yt[0]}?start=${yt[1]}&end=${yt[2]}&autoplay=1&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`);
+      e.clip=yt;
+      // keep asking the player for its time until it answers, so the loop below can work
+      const ask=setInterval(()=>{if(!e.isConnected||e.heard)return clearInterval(ask);e.contentWindow?.postMessage('{"event":"listening","id":1,"channel":"widget"}','https://www.youtube.com')},300);
+    }else if(yt)blank('Clip plays on your site, not in this preview');
+    else{
+      const e=document.createElement('video');
+      Object.assign(e,{muted:true,loop:true,autoplay:true,playsInline:true,controls:true,src:file});
+      e.onerror=()=>e.isConnected&&blank('Video goes here');$('screen').replaceChildren(e);
+    }
     $('cn').textContent=c[1];
     $('cm').textContent=[c[0]==='string'?'String':'Combo',/kill/.test(c[3])&&'Kill confirm',c[2],/unchecked/.test(c[3])&&'Not checked yet'].filter(Boolean).join('. ');
     $('pv').href=to(k-1);$('nx').href=to(k+1);return show('clip');
@@ -1369,14 +1389,22 @@ const route=()=>{
   $('lists').innerHTML=[['combo','Combos'],['string','Strings']].filter(([t])=>f.words.some(c=>c[0]===t)).map(([t,l])=>`<section><h2>${l}</h2>${f.words.map((c,i)=>c[0]===t?`<a class="row" href="#${f.id}-combo-${i+1}"><b>${esc(c[1])}</b></a>`:'').join('')}</section>`).join('');
   show('fighter');
 };
-// when a YouTube clip reaches its end, jump back to its start
+// loop only this combo: YouTube forgets the end time after a jump back, so watch the clock
 addEventListener('message',m=>{
   const e=document.querySelector('#screen iframe');
-  if(!e||m.source!==e.contentWindow||m.origin!=='https://www.youtube.com')return;
+  if(!e?.clip||m.source!==e.contentWindow||m.origin!=='https://www.youtube.com')return;
   let d;try{d=JSON.parse(m.data)}catch{return}
-  if((d.info?.playerState??(d.event==='onStateChange'?d.info:null))!==0)return;
+  e.heard=true;
+  const t=d.info?.currentTime,over=(d.info?.playerState??(d.event==='onStateChange'?d.info:null))===0,now=Date.now();
+  if(!over&&!(t>e.clip[2]-.3)||now-(e.jump||0)<700)return;
+  e.jump=now;
   for(const[func,args]of[['seekTo',[e.clip[1],true]],['playVideo',[]]])m.source.postMessage(JSON.stringify({event:'command',func,args}),m.origin);
 });
-addEventListener('hashchange',route);route();
+// full screen: turned sideways on an upright phone so the clip fills it
+const full=on=>{document.documentElement.classList.toggle('full',on);$('shut').hidden=!on};
+$('big').onclick=()=>full(true);$('shut').onclick=()=>full(false);
+$('screen').addEventListener('click',e=>{if(e.target.tagName==='IMG')full($('shut').hidden)});
+addEventListener('keydown',e=>{if(e.key==='Escape')full(false)});
+addEventListener('hashchange',()=>{full(false);route()});route();
 }
 </script></body></html>
